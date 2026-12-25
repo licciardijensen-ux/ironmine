@@ -14,6 +14,9 @@ import com.google.gson.GsonBuilder;
 public final class State {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
+	/** The Forge menu's title, and the source name for what is forging. */
+	public static final String FORGE = "The Forge";
+
 	/** Source ("inventory", "Ender Chest (1/9)", ...) -> item ID -> amount. */
 	public Map<String, Map<String, Long>> sources = new LinkedHashMap<>();
 	/** Pet key -> readable description. */
@@ -24,8 +27,6 @@ public final class State {
 	public long hotmXp = 0;
 	public int goalTier = 7;
 	public long xpPerDay = 5200;
-	public String goalItem = "";
-	public boolean hud = true;
 	public String commissionDay = "";
 	public int commissionsToday = 0;
 

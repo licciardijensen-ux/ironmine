@@ -33,6 +33,10 @@ public final class Scanner {
 	/** Replaces what we knew about one storage place with what is in it now. */
 	public void scan(String source, List<ItemStack> stacks) {
 		Map<String, Long> items = new LinkedHashMap<>();
+		if (source.equals(State.FORGE)) {
+			scanForge(stacks);
+			return;
+		}
 		boolean sack = source.endsWith("Sack") || source.endsWith("Sacks");
 		state.drills.keySet().removeIf(key -> key.endsWith(" @ " + source));
 
@@ -55,6 +59,19 @@ public final class Scanner {
 			if (id.contains("_DRILL_") || id.equals("DIVAN_DRILL")) readDrill(source, id, stack);
 		}
 		state.sources.put(source, items);
+	}
+
+	/** Counts what is in the Forge slots. Those are the icons that show a time remaining. */
+	private void scanForge(List<ItemStack> stacks) {
+		Map<String, Long> items = new LinkedHashMap<>();
+		for (ItemStack stack : stacks) {
+			if (stack.isEmpty() || !lore(stack).contains("Time Remaining")) continue;
+			String name = stack.getHoverName().getString().strip();
+			data.items().forEach((id, item) -> {
+				if (item.name().equalsIgnoreCase(name)) items.merge(id, (long) Math.max(1, item.count()), Long::sum);
+			});
+		}
+		state.sources.put(State.FORGE, items);
 	}
 
 	private static String lore(ItemStack stack) {

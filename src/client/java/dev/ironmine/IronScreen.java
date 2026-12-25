@@ -57,11 +57,6 @@ public class IronScreen extends Screen {
 		}
 
 		int bottom = height - 24;
-		button("Overlay: " + (mod.state.hud ? "on" : "off"), left, bottom, 90, b -> {
-			mod.state.hud = !mod.state.hud;
-			mod.refresh();
-			rebuildWidgets();
-		});
 		button("Done", left + panelWidth - 70, bottom, 70, b -> onClose());
 
 		switch (tab) {
@@ -125,16 +120,6 @@ public class IronScreen extends Screen {
 		searchBox(left, 42, 150);
 		button("<", left + 96, height - 24, 20, b -> turn(-1));
 		button(">", left + 120, height - 24, 20, b -> turn(1));
-		button("Pin to screen", left + 160, height - 24, 80, b -> {
-			mod.state.goalItem = selected;
-			mod.state.hud = true;
-			mod.refresh();
-			rebuildWidgets();
-		});
-		button("Unpin", left + 244, height - 24, 44, b -> {
-			mod.state.goalItem = "";
-			mod.refresh();
-		});
 		updateRecipeButtons();
 	}
 
@@ -171,7 +156,7 @@ public class IronScreen extends Screen {
 	/** Lines of the scrollable area on the current tab. */
 	private List<String> content() {
 		return switch (tab) {
-			case CRAFT -> mod.need(selected, Integer.MAX_VALUE);
+			case CRAFT -> mod.need(selected);
 			case GEAR -> mod.gear();
 			case ITEMS -> mod.state.totals().entrySet().stream()
 					.filter(e -> mod.data.name(e.getKey()).toLowerCase(Locale.ROOT).replace('_', ' ')
@@ -228,7 +213,7 @@ public class IronScreen extends Screen {
 		scroll = Math.max(0, Math.min(scroll, lines.size() - visible));
 		for (int i = 0; i < visible && scroll + i < lines.size(); i++) {
 			String line = lines.get(scroll + i);
-			graphics.text(font, line, x, top + i * 11, line.startsWith("[x]") ? GREEN : WHITE, true);
+			graphics.text(font, line, x, top + i * 11, line.startsWith("[x]") || line.endsWith("\u2714") ? GREEN : WHITE, true);
 		}
 		if (lines.size() > visible) {
 			graphics.text(font, "scroll", left + panelWidth - 32, 7, GREY, true);

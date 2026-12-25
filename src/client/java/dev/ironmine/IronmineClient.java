@@ -35,14 +35,13 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.loader.api.FabricLoader;
 
 public class IronmineClient implements ClientModInitializer {
 	/** HotM XP needed in total to reach tiers 1 to 10. */
 	private static final long[] TOTAL_XP = {0, 3000, 12000, 37000, 97000, 197000, 347000, 557000, 847000, 1247000};
-	private static final Pattern STORAGE = Pattern.compile("^(Ender Chest \\(\\d+/\\d+\\)|.*Backpack.*\\(Slot #\\d+\\)|.* Sacks?|Pets.*)$");
+	private static final Pattern STORAGE = Pattern.compile("^(Ender Chest \\(\\d+/\\d+\\)|.*Backpack.*\\(Slot #\\d+\\)|.* Sacks?|Pets.*|The Forge)$");
 	private static final Pattern COMMISSION = Pattern.compile("^[\\w' ]+ Commission Complete! Visit the King to claim your rewards!$");
 	/** Checklist: label, then the item IDs that count as having it. */
 	private static final String[][] GEAR = {
@@ -61,7 +60,6 @@ public class IronmineClient implements ClientModInitializer {
 	private KeyMapping openKey;
 	private Scanner scanner;
 	private Path file;
-	private List<String> hudLines = List.of();
 	private int ticks;
 
 	@Override
@@ -80,9 +78,7 @@ public class IronmineClient implements ClientModInitializer {
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registry) -> dispatcher.register(literal("im")
 				.executes(c -> say(c.getSource(), this::summary))
 				.then(literal("need").then(item().executes(c -> say(c.getSource(),
-						() -> need(StringArgumentType.getString(c, "item"), 40)))))
-				.then(literal("goal").then(item().executes(c -> say(c.getSource(),
-						() -> setGoal(StringArgumentType.getString(c, "item"))))))
+						() -> need(StringArgumentType.getString(c, "item"))))))
 				.then(literal("gear").executes(c -> say(c.getSource(), this::gear)))
 				.then(literal("parts").executes(c -> say(c.getSource(), () -> list(state.drills, "Open your inventory with a drill in it."))))
 				.then(literal("pets").executes(c -> say(c.getSource(), () -> list(state.pets, "Open /pets so I can read them."))))
@@ -102,23 +98,10 @@ public class IronmineClient implements ClientModInitializer {
 					state.xpPerDay = LongArgumentType.getLong(c, "xpPerDay");
 					return summary();
 				}))))
-				.then(literal("hud").executes(c -> say(c.getSource(), () -> {
-					state.hud = !state.hud;
-					return List.of("HUD " + (state.hud ? "on" : "off"));
-				})))
 				.then(literal("reset").then(literal("confirm").executes(c -> say(c.getSource(), () -> {
 					reset();
 					return List.of("Cleared scanned items, pets and drills.");
 				}))))));
-
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("ironmine", "goal"), (graphics, delta) -> {
-			if (!state.hud) return;
-			int y = 4;
-			for (String line : hudLines) {
-				graphics.text(Minecraft.getInstance().font, line, 4, y, 0xFFFFFFFF, true);
-				y += 10;
-			}
-		});
 	}
 
 	private RequiredArgumentBuilder<FabricClientCommandSource, String> item() {
@@ -137,10 +120,15 @@ public class IronmineClient implements ClientModInitializer {
 
 	private void tick(Minecraft client) {
 		while (openKey.consumeClick()) {
+			scanInventory(client); // so the menu opens with what you are carrying right now
 			resetDay();
 			client.gui.setScreen(new IronScreen(this));
 		}
-		if (client.player == null || ++ticks % 40 != 0) return;
+		if (++ticks % 40 == 0) scanInventory(client);
+	}
+
+	private void scanInventory(Minecraft client) {
+		if (client.player == null) return;
 		Inventory inventory = client.player.getInventory();
 		List<ItemStack> stacks = new ArrayList<>();
 		boolean onSkyBlock = false;
@@ -205,11 +193,6 @@ public class IronmineClient implements ClientModInitializer {
 
 	void refresh() {
 		resetDay();
-		List<String> lines = new ArrayList<>();
-		lines.add(progress());
-		lines.add("Commissions today: " + state.commissionsToday);
-		if (!state.goalItem.isEmpty()) lines.addAll(need(state.goalItem, 6));
-		hudLines = lines;
 		state.save(file);
 	}
 
@@ -223,29 +206,37 @@ public class IronmineClient implements ClientModInitializer {
 	private List<String> summary() {
 		resetDay();
 		return List.of(progress(), "Commissions today: " + state.commissionsToday,
-				"Goal item: " + (state.goalItem.isEmpty() ? "none" : data.name(state.goalItem)),
-				"Commands: need, goal, gear, parts, pets, sources, hotm, target, rate, hud, reset");
+				"Commands: need, gear, parts, pets, sources, hotm, target, rate, reset");
 	}
 
-	List<String> need(String raw, int limit) {
+	/** Every form needed for an item, then the raw materials left to collect. */
+	List<String> need(String raw) {
 		String id = raw.toUpperCase(Locale.ROOT);
 		Planner.Recipe recipe = data.items().get(id);
 		if (recipe == null || recipe.inputs() == null) return List.of("No recipe for " + raw + ". Press Tab for item IDs.");
-		Map<String, Long> missing = planner.missing(id, state.totals());
-		List<String> lines = new ArrayList<>();
-		lines.add(recipe.name() + (recipe.hotm() > 0 ? " (HotM " + recipe.hotm() + ")" : "")
-				+ (missing.isEmpty() ? ": you have all the materials" : " still needs:"));
-		missing.entrySet().stream().limit(limit)
-				.forEach(e -> lines.add("  " + number(e.getValue()) + " x " + data.name(e.getKey())));
-		if (missing.size() > limit) lines.add("  ...and " + (missing.size() - limit) + " more (press I)");
-		return lines;
-	}
 
-	private List<String> setGoal(String raw) {
-		String id = raw.toUpperCase(Locale.ROOT);
-		if (!data.targets().contains(id)) return List.of("Unknown item. Press Tab for item IDs.");
-		state.goalItem = id;
-		return need(id, 40);
+		Map<String, Long> owned = state.totals();
+		Map<String, Long> forge = state.sources.getOrDefault(State.FORGE, Map.of());
+		forge.forEach((item, n) -> owned.merge(item, -n, Long::sum)); // totals() includes the Forge
+
+		List<String> lines = new ArrayList<>();
+		lines.add(recipe.name() + (recipe.hotm() > 0 ? " (HotM " + recipe.hotm() + ")" : ""));
+		if (owned.getOrDefault(id, 0L) > 0) lines.add("You already own one. \u2714");
+		if (forge.getOrDefault(id, 0L) > 0) lines.add("One is in your Forge. \u2714");
+		if (!state.sources.containsKey(State.FORGE)) lines.add("Forge not checked yet: open it once.");
+		lines.add("");
+		lines.add("Have / need, every form:");
+		for (Planner.Step step : planner.tree(id, owned, forge)) {
+			lines.add("  ".repeat(step.depth()) + data.name(step.id()) + "  " + number(step.have()) + "/" + number(step.needed())
+					+ (step.inForge() > 0 ? " (" + number(step.inForge()) + " in Forge)" : "")
+					+ (step.have() >= step.needed() ? " \u2714" : ""));
+		}
+
+		Map<String, Long> missing = planner.missing(id, state.totals());
+		lines.add("");
+		lines.add(missing.isEmpty() ? "You have all the materials. \u2714" : "Raw materials still to collect:");
+		missing.forEach((item, n) -> lines.add("  " + number(n) + " x " + data.name(item)));
+		return lines;
 	}
 
 	List<String> gear() {

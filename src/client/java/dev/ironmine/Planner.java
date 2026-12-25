@@ -1,6 +1,8 @@
 package dev.ironmine;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.HashSet;
@@ -8,6 +10,9 @@ import java.util.HashSet;
 /** Works out what is still missing for an item. Plain Java, no Minecraft classes. */
 public final class Planner {
 	public record Recipe(String name, int hotm, int count, Map<String, Integer> inputs) {}
+
+	/** One step of the crafting tree: {@code have} of {@code needed} are already owned. */
+	public record Step(int depth, String id, long needed, long have, long inForge) {}
 
 	private final Map<String, Recipe> recipes;
 
@@ -22,6 +27,36 @@ public final class Planner {
 		Map<String, Long> missing = new LinkedHashMap<>();
 		need(target, 1, stock, missing, new HashSet<>());
 		return missing;
+	}
+
+	/** Every form needed on the way to one {@code target}, parents before their ingredients. */
+	public List<Step> tree(String target, Map<String, Long> owned, Map<String, Long> forge) {
+		Map<String, Long> stock = new LinkedHashMap<>(owned);
+		Map<String, Long> forging = new LinkedHashMap<>(forge);
+		forge.forEach((id, n) -> stock.merge(id, n, Long::sum));
+		List<Step> steps = new ArrayList<>();
+		Recipe recipe = recipes.get(target);
+		if (recipe == null || recipe.inputs() == null) return steps;
+		recipe.inputs().forEach((input, n) -> step(input, n, 0, stock, forging, steps, new HashSet<>()));
+		return steps;
+	}
+
+	private void step(String id, long quantity, int depth, Map<String, Long> stock, Map<String, Long> forging,
+			List<Step> steps, Set<String> path) {
+		long used = Math.min(stock.getOrDefault(id, 0L), quantity);
+		if (used > 0) stock.merge(id, -used, Long::sum);
+		long fromForge = Math.min(forging.getOrDefault(id, 0L), used);
+		if (fromForge > 0) forging.merge(id, -fromForge, Long::sum);
+		steps.add(new Step(depth, id, quantity, used, fromForge));
+
+		long left = quantity - used;
+		Recipe recipe = recipes.get(id);
+		if (left == 0 || recipe == null || recipe.inputs() == null || !path.add(id)) return;
+		long batches = (left + recipe.count() - 1) / recipe.count();
+		recipe.inputs().forEach((input, n) -> step(input, n * batches, depth + 1, stock, forging, steps, path));
+		long spare = batches * recipe.count() - left;
+		if (spare > 0) stock.merge(id, spare, Long::sum);
+		path.remove(id);
 	}
 
 	private void need(String id, long quantity, Map<String, Long> stock, Map<String, Long> missing, Set<String> path) {
