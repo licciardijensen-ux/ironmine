@@ -1,12 +1,12 @@
 # Ironmine
 
-Ironman mining tracker for Hypixel SkyBlock. Fabric, Minecraft 26.4.1. **Builds successfully; not yet tested in game.** Download the jar from the Releases page.
+Ironman mining tracker for Hypixel SkyBlock. Fabric, Minecraft 26.2. **Builds successfully; not yet tested in game.** Download the jar from the Releases page.
 
 ## Build
 1. Install a JDK 25 (e.g. Adoptium Temurin 25).
 2. In this folder run `gradlew.bat build` (Windows) or `./gradlew build` (Mac/Linux).
-3. Copy `build/libs/ironmine-0.2.0.jar` (not the `-sources` one) into your `mods` folder, along with Fabric API.
-   You need Fabric Loader for 26.4.1 installed.
+3. Copy `build/libs/ironmine-0.2.1+26.2.jar` (not the `-sources` one) into your `mods` folder, along with Fabric API.
+   You need Fabric Loader for 26.2 installed.
 
 ## First run
 Open your inventory storage once so the mod can read it: each Ender Chest page, each backpack, your Mining and
