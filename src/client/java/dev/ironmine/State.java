@@ -5,7 +5,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -23,6 +25,10 @@ public final class State {
 	public Map<String, String> pets = new LinkedHashMap<>();
 	/** Drill ID and source -> installed parts. */
 	public Map<String, String> drills = new LinkedHashMap<>();
+	/** Item ID -> how many are wanted. */
+	public Map<String, Integer> shopping = new LinkedHashMap<>();
+	/** Shopping list lines already announced, so each pops up once. */
+	public Set<String> announced = new LinkedHashSet<>();
 	public int hotmTier = 1;
 	public long hotmXp = 0;
 	public int goalTier = 7;

@@ -59,6 +59,47 @@ public final class Scanner {
 			if (id.contains("_DRILL_") || id.equals("DIVAN_DRILL")) readDrill(source, id, stack);
 		}
 		state.sources.put(source, items);
+		// The sack now says exactly what it holds, so forget the changes counted from chat.
+		if (sack && state.sources.containsKey(SACK_CHANGES)) state.sources.get(SACK_CHANGES).keySet().removeAll(items.keySet());
+	}
+
+	private static final String SACK_CHANGES = "Sack pickups";
+	private static final Pattern SACK_LINE = Pattern.compile("^\\s*([+-][\\d,]+) (.+) \\((.+)\\)\\s*$");
+	private static final Pattern FORGE_TAB = Pattern.compile("^\\s*\\d\\) (.+?): .+$");
+
+	/** Applies the item list shown when you hover a "[Sacks]" chat message. */
+	public void sackChange(String hover) {
+		for (String line : hover.split("\n")) {
+			Matcher match = SACK_LINE.matcher(line);
+			if (!match.matches()) continue;
+			String id = idFor(match.group(2));
+			if (id == null) continue;
+			long delta = Long.parseLong(match.group(1).replace("+", "").replace(",", ""));
+			Map<String, Long> holder = state.sources.entrySet().stream()
+					.filter(e -> (e.getKey().endsWith("Sack") || e.getKey().endsWith("Sacks")) && e.getValue().containsKey(id))
+					.map(Map.Entry::getValue).findFirst()
+					.orElseGet(() -> state.sources.computeIfAbsent(SACK_CHANGES, key -> new LinkedHashMap<>()));
+			holder.put(id, Math.max(0, holder.getOrDefault(id, 0L) + delta));
+		}
+	}
+
+	/** Reads the Forges section of the tab list. Returns false if the list does not show one. */
+	public boolean tabList(List<String> lines) {
+		if (lines.stream().noneMatch(line -> line.strip().equals("Forges:"))) return false;
+		Map<String, Long> items = new LinkedHashMap<>();
+		for (String line : lines) {
+			Matcher match = FORGE_TAB.matcher(line);
+			if (!match.matches()) continue;
+			String id = idFor(match.group(1));
+			if (id != null) items.merge(id, (long) Math.max(1, data.items().get(id).count()), Long::sum);
+		}
+		state.sources.put(State.FORGE, items);
+		return true;
+	}
+
+	private String idFor(String name) {
+		return data.items().entrySet().stream().filter(e -> e.getValue().name().equalsIgnoreCase(name.strip()))
+				.map(Map.Entry::getKey).findFirst().orElse(null);
 	}
 
 	/** Counts what is in the Forge slots. Those are the icons that show a time remaining. */

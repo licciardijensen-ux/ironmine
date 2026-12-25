@@ -68,7 +68,27 @@ while todo:
         todo.extend(recipe["inputs"])
     items[item] = entry
 
+EXTRA_ICONS = """GOLD_SPADE GLACITE_CHESTPLATE TITANIUM_DRILL_1 SORROW_CHESTPLATE DIVAN_CHESTPLATE DWARVEN_HANDWARMERS
+DIVAN_PENDANT MITHRIL_DRILL_1""".split()
+
+def icon(item):
+    data = load(item)
+    if data is None:
+        return None
+    tag = data.get("nbttag", "")
+    entry = {"item": data.get("itemid", "minecraft:paper"), "damage": int(data.get("damage", 0))}
+    model = re.search(r'ItemModel:"([^"]+)"', tag)
+    if model:
+        entry["model"] = model.group(1)
+    texture = re.search(r'Value:"([^"]+)"', tag)
+    if texture:
+        entry["texture"] = texture.group(1)
+    return entry
+
+icons = {i: icon(i) for i in sorted(set(items) | set(EXTRA_ICONS))}
+icons = {i: v for i, v in icons.items() if v}
+
 os.makedirs(os.path.dirname(out), exist_ok=True)
 with open(out, "w", encoding="utf-8") as f:
-    json.dump({"targets": [t for t in TARGETS if "inputs" in items.get(t, {})], "items": items}, f, indent=1, sort_keys=True)
+    json.dump({"targets": [t for t in TARGETS if "inputs" in items.get(t, {})], "items": items, "icons": icons}, f, indent=1, sort_keys=True)
 print(len(items), "items;", "no recipe:", [t for t in TARGETS if "inputs" not in items.get(t, {})])

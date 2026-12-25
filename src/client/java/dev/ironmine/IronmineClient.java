@@ -7,6 +7,8 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -21,9 +23,11 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -35,6 +39,7 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -59,6 +64,10 @@ public class IronmineClient implements ClientModInitializer {
 	State state;
 	private KeyMapping openKey;
 	private Scanner scanner;
+	Icons icons;
+	private Alerts alerts;
+	/** True while the tab list is showing the Forge, so it is being kept up to date. */
+	boolean forgeLive;
 	private Path file;
 	private int ticks;
 
@@ -75,6 +84,9 @@ public class IronmineClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(this::tick);
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> watch(screen));
 		ClientReceiveMessageEvents.GAME.register(this::chat);
+		icons = new Icons(data);
+		alerts = new Alerts(data, icons);
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("ironmine", "alerts"), alerts::draw);
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registry) -> dispatcher.register(literal("im")
 				.executes(c -> say(c.getSource(), this::summary))
 				.then(literal("need").then(item().executes(c -> say(c.getSource(),
@@ -120,11 +132,26 @@ public class IronmineClient implements ClientModInitializer {
 
 	private void tick(Minecraft client) {
 		while (openKey.consumeClick()) {
+			scanTabList(client);
 			scanInventory(client); // so the menu opens with what you are carrying right now
 			resetDay();
 			client.gui.setScreen(new IronScreen(this));
 		}
-		if (++ticks % 40 == 0) scanInventory(client);
+		if (++ticks % 40 == 0) {
+			scanTabList(client);
+			scanInventory(client);
+		}
+	}
+
+	private void scanTabList(Minecraft client) {
+		if (client.getConnection() == null) return;
+		List<String> lines = new ArrayList<>();
+		for (PlayerInfo entry : client.getConnection().getOnlinePlayers()) {
+			Component name = entry.getTabListDisplayName();
+			if (name != null) lines.add(name.getString());
+		}
+		forgeLive = scanner.tabList(lines);
+		if (forgeLive) refresh();
 	}
 
 	private void scanInventory(Minecraft client) {
@@ -163,7 +190,20 @@ public class IronmineClient implements ClientModInitializer {
 		});
 	}
 
+	/** Collects the text shown when hovering any part of a message. */
+	private static void hovers(Component part, Set<String> found) {
+		if (part.getStyle().getHoverEvent() instanceof HoverEvent.ShowText shownText) found.add(shownText.value().getString());
+		part.getSiblings().forEach(child -> hovers(child, found));
+	}
+
 	private void chat(Component message, boolean overlay) {
+		if (!overlay && message.getString().startsWith("[Sacks]")) {
+			Set<String> found = new LinkedHashSet<>();
+			hovers(message, found);
+			found.forEach(scanner::sackChange);
+			refresh();
+			return;
+		}
 		if (overlay || !COMMISSION.matcher(message.getString().strip()).matches()) return;
 		resetDay();
 		state.commissionsToday++;
@@ -191,7 +231,38 @@ public class IronmineClient implements ClientModInitializer {
 		return goal == 0 ? 1 : Math.min(1.0, (double) (TOTAL_XP[state.hotmTier - 1] + state.hotmXp) / goal);
 	}
 
+	List<Planner.Wanted> shoppingList() {
+		return planner.check(state.shopping, state.totals());
+	}
+
+	/** Adds to (or with a negative number, takes from) a shopping list line. */
+	void want(String id, int change) {
+		int quantity = Math.min(9999, state.shopping.getOrDefault(id, 0) + change);
+		if (quantity <= 0) state.shopping.remove(id);
+		else state.shopping.put(id, quantity);
+		state.announced.remove(id);
+		// Do not pop up for something that was already complete when it was added.
+		shoppingList().stream().filter(w -> w.id().equals(id) && w.done()).forEach(w -> state.announced.add(id));
+		refresh();
+	}
+
+	private void announce() {
+		List<Planner.Wanted> list = shoppingList();
+		boolean fresh = false;
+		for (Planner.Wanted wanted : list) {
+			if (wanted.done() && state.announced.add(wanted.id())) {
+				fresh = true;
+				alerts.show(wanted.id(), wanted.have() >= wanted.quantity() ? "Collected!" : "Ready to make!",
+						wanted.quantity() + " x " + data.name(wanted.id()));
+			}
+		}
+		if (fresh && list.size() > 1 && list.stream().allMatch(Planner.Wanted::done)) {
+			alerts.show(list.get(0).id(), "Shopping list complete!", "Everything on it is ready");
+		}
+	}
+
 	void refresh() {
+		announce();
 		resetDay();
 		state.save(file);
 	}

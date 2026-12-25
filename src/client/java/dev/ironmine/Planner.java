@@ -32,6 +32,26 @@ public final class Planner {
 		return missing;
 	}
 
+	/** How one shopping list line is doing. {@code ready} means the materials for it are all on hand. */
+	public record Wanted(String id, int quantity, long have, boolean ready, int missingKinds) {
+		public boolean done() {
+			return have >= quantity || ready;
+		}
+	}
+
+	/** Checks a whole list in order, so two lines never count the same material twice. */
+	public List<Wanted> check(Map<String, Integer> list, Map<String, Long> owned) {
+		Map<String, Long> stock = new LinkedHashMap<>(owned);
+		List<Wanted> result = new ArrayList<>();
+		list.forEach((id, quantity) -> {
+			long have = owned.getOrDefault(id, 0L);
+			Map<String, Long> missing = new LinkedHashMap<>();
+			need(id, quantity, stock, missing, new HashSet<>());
+			result.add(new Wanted(id, quantity, have, missing.isEmpty(), missing.size()));
+		});
+		return result;
+	}
+
 	/** Every form needed on the way to one {@code target}, parents before their ingredients. */
 	public List<Step> tree(String target, Map<String, Long> owned, Map<String, Long> forge) {
 		Map<String, Long> stock = new LinkedHashMap<>(owned);

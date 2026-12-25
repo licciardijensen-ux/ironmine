@@ -1,4 +1,583 @@
 {
+ "icons": {
+  "AMBER_CRYSTAL": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/amber_crystal"
+  },
+  "AMBER_POLISHED_DRILL_ENGINE": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/amber_polished_drill_engine"
+  },
+  "COAL": {
+   "damage": 0,
+   "item": "minecraft:coal",
+   "model": "minecraft:coal"
+  },
+  "CORLEONITE": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/corleonite"
+  },
+  "DIAMOND": {
+   "damage": 0,
+   "item": "minecraft:diamond",
+   "model": "minecraft:diamond"
+  },
+  "DIVAN_ALLOY": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/divans_alloy"
+  },
+  "DIVAN_BOOTS": {
+   "damage": 0,
+   "item": "minecraft:golden_boots",
+   "model": "minecraft:golden_boots"
+  },
+  "DIVAN_CHESTPLATE": {
+   "damage": 0,
+   "item": "minecraft:golden_chestplate",
+   "model": "minecraft:golden_chestplate"
+  },
+  "DIVAN_DRILL": {
+   "damage": 0,
+   "item": "minecraft:diamond_pickaxe",
+   "model": "hypixel_skyblock:item/uncategorized/divans_drill"
+  },
+  "DIVAN_FRAGMENT": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/divan_fragment"
+  },
+  "DIVAN_HELMET": {
+   "damage": 3,
+   "item": "minecraft:skull",
+   "model": "minecraft:player_head",
+   "texture": "ewogICJ0aW1lc3RhbXAiIDogMTYyMDUzNDAyODc4NSwKICAicHJvZmlsZUlkIiA6ICIzYTNmNzhkZmExZjQ0OTllYjE5NjlmYzlkOTEwZGYwYyIsCiAgInByb2ZpbGVOYW1lIiA6ICJOb19jcmVyYXIiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvODNmNjllZjI3ZjMxMjBhNTEwNTBlNmJlNjZhMGUzZjhlODlhZjg4OGQ0ODA2NzE2YmY4NmY1OTBkYTYzODMxNyIsCiAgICAgICJtZXRhZGF0YSIgOiB7CiAgICAgICAgIm1vZGVsIiA6ICJzbGltIgogICAgICB9CiAgICB9CiAgfQp9"
+  },
+  "DIVAN_LEGGINGS": {
+   "damage": 0,
+   "item": "minecraft:golden_leggings",
+   "model": "minecraft:golden_leggings"
+  },
+  "DIVAN_PENDANT": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/glacite/uncategorized/divan_pendant"
+  },
+  "DRILL_ENGINE": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/drill_motor"
+  },
+  "DWARVEN_HANDWARMERS": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/glacite/uncategorized/dwarven_handwarmers"
+  },
+  "ENCHANTED_COAL": {
+   "damage": 0,
+   "item": "minecraft:coal",
+   "model": "minecraft:coal"
+  },
+  "ENCHANTED_COAL_BLOCK": {
+   "damage": 0,
+   "item": "minecraft:coal_block",
+   "model": "minecraft:coal_block"
+  },
+  "ENCHANTED_DIAMOND": {
+   "damage": 0,
+   "item": "minecraft:diamond",
+   "model": "minecraft:diamond"
+  },
+  "ENCHANTED_DIAMOND_BLOCK": {
+   "damage": 0,
+   "item": "minecraft:diamond_block",
+   "model": "minecraft:diamond_block"
+  },
+  "ENCHANTED_GLACITE": {
+   "damage": 0,
+   "item": "minecraft:packed_ice",
+   "model": "hypixel_skyblock:item/glacite/glacite/glacite"
+  },
+  "ENCHANTED_GOLD": {
+   "damage": 0,
+   "item": "minecraft:gold_ingot",
+   "model": "minecraft:gold_ingot"
+  },
+  "ENCHANTED_GOLD_BLOCK": {
+   "damage": 0,
+   "item": "minecraft:gold_block",
+   "model": "minecraft:gold_block"
+  },
+  "ENCHANTED_IRON": {
+   "damage": 0,
+   "item": "minecraft:iron_ingot",
+   "model": "minecraft:iron_ingot"
+  },
+  "ENCHANTED_IRON_BLOCK": {
+   "damage": 0,
+   "item": "minecraft:iron_block",
+   "model": "minecraft:iron_block"
+  },
+  "ENCHANTED_MITHRIL": {
+   "damage": 0,
+   "item": "minecraft:prismarine_crystals",
+   "model": "hypixel_skyblock:item/uncategorized/mithril"
+  },
+  "ENCHANTED_REDSTONE": {
+   "damage": 0,
+   "item": "minecraft:redstone",
+   "model": "minecraft:redstone"
+  },
+  "ENCHANTED_REDSTONE_BLOCK": {
+   "damage": 0,
+   "item": "minecraft:redstone_block",
+   "model": "minecraft:redstone_block"
+  },
+  "ENCHANTED_TITANIUM": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/titanium"
+  },
+  "ENCHANTED_TUNGSTEN": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/glacite/tungsten/tungsten"
+  },
+  "ENCHANTED_UMBER": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/glacite/umber/umber"
+  },
+  "FINE_AMBER_GEM": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/collections/gemstone/amber/fine_amber_gem"
+  },
+  "FINE_AMETHYST_GEM": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/collections/gemstone/amethyst/fine_amethyst_gem"
+  },
+  "FINE_AQUAMARINE_GEM": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/collections/gemstone/aquamarine/fine_aquamarine_gem"
+  },
+  "FINE_CITRINE_GEM": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/collections/gemstone/citrine/fine_citrine_gem"
+  },
+  "FINE_JADE_GEM": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/collections/gemstone/jade/fine_jade_gem"
+  },
+  "FINE_ONYX_GEM": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/collections/gemstone/onyx/fine_onyx_gem"
+  },
+  "FINE_PERIDOT_GEM": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/collections/gemstone/peridot/fine_peridot_gem"
+  },
+  "FINE_RUBY_GEM": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/collections/gemstone/ruby/fine_ruby_gem"
+  },
+  "FINE_SAPPHIRE_GEM": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/collections/gemstone/sapphire/fine_sapphire_gem"
+  },
+  "FLAWLESS_AMBER_GEM": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/collections/gemstone/amber/flawless_amber_gem"
+  },
+  "FLAWLESS_JADE_GEM": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/collections/gemstone/jade/flawless_jade_gem"
+  },
+  "FLAWLESS_JASPER_GEM": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/collections/gemstone/jasper/flawless_jasper_gem"
+  },
+  "FLAWLESS_OPAL_GEM": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/slayer/blaze/gemstones/flawless_opal_gem"
+  },
+  "FLAWLESS_RUBY_GEM": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/collections/gemstone/ruby/flawless_ruby_gem"
+  },
+  "FLAWLESS_SAPPHIRE_GEM": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/collections/gemstone/sapphire/flawless_sapphire_gem"
+  },
+  "FLAWLESS_TOPAZ_GEM": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/collections/gemstone/topaz/flawless_topaz_gem"
+  },
+  "FUEL_TANK": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/fuel_canister"
+  },
+  "GEMSTONE_DRILL_1": {
+   "damage": 0,
+   "item": "minecraft:diamond_pickaxe",
+   "model": "hypixel_skyblock:item/uncategorized/ruby_drill_tx_15"
+  },
+  "GEMSTONE_DRILL_2": {
+   "damage": 0,
+   "item": "minecraft:diamond_pickaxe",
+   "model": "hypixel_skyblock:item/uncategorized/gemstone_drill_lt_522"
+  },
+  "GEMSTONE_DRILL_3": {
+   "damage": 0,
+   "item": "minecraft:diamond_pickaxe",
+   "model": "hypixel_skyblock:item/uncategorized/topaz_drill_kgr_12"
+  },
+  "GEMSTONE_DRILL_4": {
+   "damage": 0,
+   "item": "minecraft:diamond_pickaxe",
+   "model": "hypixel_skyblock:item/uncategorized/jasper_drill_x"
+  },
+  "GEMSTONE_FUEL_TANK": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/gemstone_fuel_tank"
+  },
+  "GEMSTONE_MIXTURE": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/gemstone_mixture"
+  },
+  "GLACITE": {
+   "damage": 0,
+   "item": "minecraft:packed_ice",
+   "model": "hypixel_skyblock:item/glacite/glacite/glacite"
+  },
+  "GLACITE_AMALGAMATION": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/glacite/glacite/glacite_amalgamation"
+  },
+  "GLACITE_CHESTPLATE": {
+   "damage": 0,
+   "item": "minecraft:leather_chestplate",
+   "model": "minecraft:leather_chestplate"
+  },
+  "GLACITE_JEWEL": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/glacite_jewel"
+  },
+  "GOBLIN_EGG": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/island_relevant/mining_3/goblins/eggs/goblin_egg"
+  },
+  "GOBLIN_EGG_BLUE": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/island_relevant/mining_3/goblins/eggs/blue_goblin_egg"
+  },
+  "GOBLIN_EGG_GREEN": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/island_relevant/mining_3/goblins/eggs/green_goblin_egg"
+  },
+  "GOBLIN_EGG_RED": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/island_relevant/mining_3/goblins/eggs/red_goblin_egg"
+  },
+  "GOBLIN_EGG_YELLOW": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/island_relevant/mining_3/goblins/eggs/yellow_goblin_egg"
+  },
+  "GOBLIN_OMELETTE": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/island_relevant/mining_3/forge/omelettes/goblin_omelette"
+  },
+  "GOBLIN_OMELETTE_BLUE_CHEESE": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/island_relevant/mining_3/forge/omelettes/blue_cheese_goblin_omelette"
+  },
+  "GOBLIN_OMELETTE_PESTO": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/island_relevant/mining_3/forge/omelettes/pesto_goblin_omelette"
+  },
+  "GOBLIN_OMELETTE_SPICY": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/island_relevant/mining_3/forge/omelettes/spicy_goblin_omelette"
+  },
+  "GOBLIN_OMELETTE_SUNNY_SIDE": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/island_relevant/mining_3/forge/omelettes/sunny_side_goblin_omelette"
+  },
+  "GOLDEN_PLATE": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/golden_plate"
+  },
+  "GOLD_INGOT": {
+   "damage": 0,
+   "item": "minecraft:gold_ingot",
+   "model": "minecraft:gold_ingot"
+  },
+  "GOLD_SPADE": {
+   "damage": 0,
+   "item": "minecraft:golden_shovel",
+   "model": "minecraft:golden_shovel"
+  },
+  "IRON_INGOT": {
+   "damage": 0,
+   "item": "minecraft:iron_ingot",
+   "model": "minecraft:iron_ingot"
+  },
+  "MAGMA_CORE": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/magma_core"
+  },
+  "MITHRIL_DRILL_1": {
+   "damage": 0,
+   "item": "minecraft:diamond_pickaxe",
+   "model": "hypixel_skyblock:item/uncategorized/mithril_drill_sx_r226"
+  },
+  "MITHRIL_DRILL_2": {
+   "damage": 0,
+   "item": "minecraft:diamond_pickaxe",
+   "model": "hypixel_skyblock:item/uncategorized/mithril_drill_sx_r326"
+  },
+  "MITHRIL_DRILL_ENGINE": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/mithril_plated_drill_engine"
+  },
+  "MITHRIL_FUEL_TANK": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/mithril_infused_fuel_tank"
+  },
+  "MITHRIL_ORE": {
+   "damage": 0,
+   "item": "minecraft:prismarine_crystals",
+   "model": "hypixel_skyblock:item/uncategorized/mithril"
+  },
+  "MITHRIL_PLATE": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/mithril_plate"
+  },
+  "OPAL_CRYSTAL": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/glacite/crystal/opal_crystal"
+  },
+  "PERFECTLY_CUT_FUEL_TANK": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/perfectly_cut_fuel_tank"
+  },
+  "PERFECT_AMBER_GEM": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/collections/gemstone/amber/perfect_amber_gem"
+  },
+  "PERFECT_OPAL_GEM": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/slayer/blaze/gemstones/perfect_opal_gem"
+  },
+  "PERFECT_PLATE": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/glacite/uncategorized/perfect_plate"
+  },
+  "PERFECT_RUBY_GEM": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/collections/gemstone/ruby/perfect_ruby_gem"
+  },
+  "PERFECT_SAPPHIRE_GEM": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/collections/gemstone/sapphire/perfect_sapphire_gem"
+  },
+  "PLASMA": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/plasma"
+  },
+  "PRECURSOR_APPARATUS": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/precursor_apparatus"
+  },
+  "REDSTONE": {
+   "damage": 0,
+   "item": "minecraft:redstone",
+   "model": "minecraft:redstone"
+  },
+  "REFINED_DIAMOND": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/refined_diamond"
+  },
+  "REFINED_MITHRIL": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/refined_mithril"
+  },
+  "REFINED_TITANIUM": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/refined_titanium"
+  },
+  "REFINED_TUNGSTEN": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/glacite/tungsten/refined_tungsten"
+  },
+  "REFINED_UMBER": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/glacite/umber/refined_umber"
+  },
+  "RUBY_CRYSTAL": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/ruby_crystal"
+  },
+  "RUBY_POLISHED_DRILL_ENGINE": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/ruby_polished_drill_engine"
+  },
+  "SAPPHIRE_CRYSTAL": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/sapphire_crystal"
+  },
+  "SAPPHIRE_POLISHED_DRILL_ENGINE": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/sapphire_polished_drill_engine"
+  },
+  "SHATTERED_PENDANT": {
+   "damage": 3,
+   "item": "minecraft:skull",
+   "model": "minecraft:player_head",
+   "texture": "ewogICJ0aW1lc3RhbXAiIDogMTcwOTI0MjcyMDI4OSwKICAicHJvZmlsZUlkIiA6ICJlZjVjZjkzYWFhMTY0ZTMyODQ4NDYxYjIzNGQ1YWJhNiIsCiAgInByb2ZpbGVOYW1lIiA6ICJfXzciLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZDE4NWEzZGRhZGUyY2RhZGY0MDRjOTE0NTczMzE3NjRmYWRjOTIwYTIxNDIxOTdmOTk1OTEwNjg2ZThiZDY4OCIsCiAgICAgICJtZXRhZGF0YSIgOiB7CiAgICAgICAgIm1vZGVsIiA6ICJzbGltIgogICAgICB9CiAgICB9CiAgfQp9"
+  },
+  "SLUDGE_JUICE": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/sludge_juice"
+  },
+  "SORROW_CHESTPLATE": {
+   "damage": 0,
+   "item": "minecraft:chainmail_chestplate",
+   "model": "minecraft:chainmail_chestplate"
+  },
+  "STARFALL": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/starfall"
+  },
+  "STARFALL_SEASONING": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/glacite/uncategorized/starfall_seasoning"
+  },
+  "TITANIUM_DRILL_1": {
+   "damage": 0,
+   "item": "minecraft:diamond_pickaxe",
+   "model": "hypixel_skyblock:item/uncategorized/titanium_drill_dr_x355"
+  },
+  "TITANIUM_DRILL_2": {
+   "damage": 0,
+   "item": "minecraft:diamond_pickaxe",
+   "model": "hypixel_skyblock:item/uncategorized/titanium_drill_dr_x455"
+  },
+  "TITANIUM_DRILL_3": {
+   "damage": 0,
+   "item": "minecraft:diamond_pickaxe",
+   "model": "hypixel_skyblock:item/uncategorized/titanium_drill_dr_x555"
+  },
+  "TITANIUM_DRILL_4": {
+   "damage": 0,
+   "item": "minecraft:diamond_pickaxe",
+   "model": "hypixel_skyblock:item/uncategorized/titanium_drill_dr_x655"
+  },
+  "TITANIUM_DRILL_ENGINE": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/titanium_plated_drill_engine"
+  },
+  "TITANIUM_FUEL_TANK": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/titanium_infused_fuel_tank"
+  },
+  "TITANIUM_ORE": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/titanium"
+  },
+  "TREASURITE": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/uncategorized/treasurite"
+  },
+  "TUNGSTEN": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/glacite/tungsten/tungsten"
+  },
+  "TUNGSTEN_KEYCHAIN": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/glacite/uncategorized/tungsten_regulator"
+  },
+  "TUNGSTEN_PLATE": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/glacite/tungsten/tungsten_plate"
+  },
+  "UMBER": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/glacite/umber/umber"
+  },
+  "UMBER_PLATE": {
+   "damage": 0,
+   "item": "minecraft:paper",
+   "model": "hypixel_skyblock:item/glacite/umber/umber_plate"
+  }
+ },
  "items": {
   "AMBER_CRYSTAL": {
    "name": "Amber Crystal"
