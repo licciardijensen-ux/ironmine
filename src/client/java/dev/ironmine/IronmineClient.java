@@ -111,7 +111,7 @@ public class IronmineClient implements ClientModInitializer {
 					return List.of("Cleared scanned items, pets and drills.");
 				}))))));
 
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("ironmine", "goal"), graphics -> {
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("ironmine", "goal"), (graphics, delta) -> {
 			if (!state.hud) return;
 			int y = 4;
 			for (String line : hudLines) {

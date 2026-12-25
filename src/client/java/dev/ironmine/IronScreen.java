@@ -200,9 +200,9 @@ public class IronScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics) {
+	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
 		graphics.fill(left - 6, 2, left + panelWidth + 6, height - 1, 0xC0101010);
-		super.extractRenderState(graphics);
+		super.extractRenderState(graphics, mouseX, mouseY, delta);
 		graphics.text(font, "Ironmine - mining tracker", left, 7, GOLD, true);
 
 		if (tab == Tab.PROGRESS) {
