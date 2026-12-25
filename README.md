@@ -1,6 +1,6 @@
 # Ironmine
 
-Ironman mining tracker for Hypixel SkyBlock. Fabric, Minecraft 26.4.1. **Not yet compiled or tested in game.**
+Ironman mining tracker for Hypixel SkyBlock. Fabric, Minecraft 26.4.1. **Builds successfully; not yet tested in game.** Download the jar from the Releases page.
 
 ## Build
 1. Install a JDK 25 (e.g. Adoptium Temurin 25).
