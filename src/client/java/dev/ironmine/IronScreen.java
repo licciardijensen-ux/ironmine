@@ -123,18 +123,6 @@ public class IronScreen extends Screen {
 
 	private void initCraft() {
 		searchBox(left, 42, 150);
-		int rows = rows();
-		for (int i = 0; i < rows; i++) {
-			int row = i;
-			recipeButtons.add(button("", left, 64 + i * 21, 150, b -> {
-				List<String> found = matches();
-				int index = page * rows() + row;
-				if (index < found.size()) {
-					selected = found.get(index);
-					scroll = 0;
-				}
-			}));
-		}
 		button("<", left + 96, height - 24, 20, b -> turn(-1));
 		button(">", left + 120, height - 24, 20, b -> turn(1));
 		button("Pin to screen", left + 160, height - 24, 80, b -> {
@@ -165,13 +153,18 @@ public class IronScreen extends Screen {
 		return mod.data.targets().stream().filter(id -> mod.data.name(id).toLowerCase(Locale.ROOT).contains(typed)).toList();
 	}
 
+	/** Replaces the list buttons with the current page of matches. */
 	private void updateRecipeButtons() {
+		recipeButtons.forEach(this::removeWidget);
+		recipeButtons.clear();
 		List<String> found = matches();
-		for (int i = 0; i < recipeButtons.size(); i++) {
-			int index = page * rows() + i;
-			Button b = recipeButtons.get(i);
-			b.visible = index < found.size();
-			if (b.visible) b.setMessage(Component.literal(mod.data.name(found.get(index))));
+		int rows = rows();
+		for (int i = 0; i < rows && page * rows + i < found.size(); i++) {
+			String id = found.get(page * rows + i);
+			recipeButtons.add(button(mod.data.name(id), left, 64 + i * 21, 150, b -> {
+				selected = id;
+				scroll = 0;
+			}));
 		}
 	}
 
@@ -207,9 +200,9 @@ public class IronScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		graphics.fill(left - 6, 2, left + panelWidth + 6, height - 1, 0xC0101010);
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+		super.extractRenderState(graphics);
 		graphics.text(font, "Ironmine - mining tracker", left, 7, GOLD, true);
 
 		if (tab == Tab.PROGRESS) {
