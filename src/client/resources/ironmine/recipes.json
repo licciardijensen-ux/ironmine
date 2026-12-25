@@ -1,0 +1,802 @@
+{
+ "items": {
+  "AMBER_CRYSTAL": {
+   "name": "Amber Crystal"
+  },
+  "AMBER_POLISHED_DRILL_ENGINE": {
+   "count": 1,
+   "hotm": 9,
+   "inputs": {
+    "DRILL_ENGINE": 5,
+    "PERFECT_AMBER_GEM": 5,
+    "PLASMA": 32,
+    "PRECURSOR_APPARATUS": 16,
+    "SAPPHIRE_POLISHED_DRILL_ENGINE": 1
+   },
+   "name": "Amber-Polished Drill Engine"
+  },
+  "COAL": {
+   "name": "Coal"
+  },
+  "CORLEONITE": {
+   "name": "Corleonite"
+  },
+  "DIAMOND": {
+   "name": "Diamond"
+  },
+  "DIVAN_ALLOY": {
+   "name": "Divan's Alloy"
+  },
+  "DIVAN_BOOTS": {
+   "count": 1,
+   "hotm": 6,
+   "inputs": {
+    "DIVAN_FRAGMENT": 4,
+    "FLAWLESS_RUBY_GEM": 1,
+    "GEMSTONE_MIXTURE": 10
+   },
+   "name": "Boots of Divan"
+  },
+  "DIVAN_CHESTPLATE": {
+   "count": 1,
+   "hotm": 6,
+   "inputs": {
+    "DIVAN_FRAGMENT": 8,
+    "FLAWLESS_RUBY_GEM": 1,
+    "GEMSTONE_MIXTURE": 10
+   },
+   "name": "Chestplate of Divan"
+  },
+  "DIVAN_DRILL": {
+   "count": 1,
+   "hotm": 7,
+   "inputs": {
+    "DIVAN_ALLOY": 1,
+    "SKYBLOCK_COIN": 50000000,
+    "TITANIUM_DRILL_4": 1
+   },
+   "name": "Divan's Drill"
+  },
+  "DIVAN_FRAGMENT": {
+   "name": "Divan Fragment"
+  },
+  "DIVAN_HELMET": {
+   "count": 1,
+   "hotm": 6,
+   "inputs": {
+    "DIVAN_FRAGMENT": 5,
+    "FLAWLESS_RUBY_GEM": 1,
+    "GEMSTONE_MIXTURE": 10
+   },
+   "name": "Helmet of Divan"
+  },
+  "DIVAN_LEGGINGS": {
+   "count": 1,
+   "hotm": 6,
+   "inputs": {
+    "DIVAN_FRAGMENT": 7,
+    "FLAWLESS_RUBY_GEM": 1,
+    "GEMSTONE_MIXTURE": 10
+   },
+   "name": "Leggings of Divan"
+  },
+  "DIVAN_PENDANT": {
+   "count": 1,
+   "hotm": 10,
+   "inputs": {
+    "DIVAN_FRAGMENT": 10,
+    "PERFECT_PLATE": 1,
+    "SHATTERED_PENDANT": 1
+   },
+   "name": "Pendant of Divan"
+  },
+  "DRILL_ENGINE": {
+   "count": 1,
+   "hotm": 3,
+   "inputs": {
+    "ENCHANTED_IRON_BLOCK": 1,
+    "ENCHANTED_REDSTONE_BLOCK": 3,
+    "GOLDEN_PLATE": 1,
+    "TREASURITE": 10
+   },
+   "name": "Drill Motor"
+  },
+  "DWARVEN_HANDWARMERS": {
+   "count": 1,
+   "hotm": 8,
+   "inputs": {
+    "FLAWLESS_AMBER_GEM": 1,
+    "FLAWLESS_JADE_GEM": 1,
+    "TUNGSTEN_PLATE": 1,
+    "UMBER_PLATE": 1
+   },
+   "name": "Dwarven Handwarmers"
+  },
+  "ENCHANTED_COAL": {
+   "count": 1,
+   "inputs": {
+    "COAL": 160
+   },
+   "name": "Enchanted Coal"
+  },
+  "ENCHANTED_COAL_BLOCK": {
+   "count": 1,
+   "inputs": {
+    "ENCHANTED_COAL": 160
+   },
+   "name": "Enchanted Coal Block"
+  },
+  "ENCHANTED_DIAMOND": {
+   "count": 1,
+   "inputs": {
+    "DIAMOND": 160
+   },
+   "name": "Enchanted Diamond"
+  },
+  "ENCHANTED_DIAMOND_BLOCK": {
+   "count": 1,
+   "inputs": {
+    "ENCHANTED_DIAMOND": 160
+   },
+   "name": "Enchanted Diamond Block"
+  },
+  "ENCHANTED_GLACITE": {
+   "count": 1,
+   "inputs": {
+    "GLACITE": 160
+   },
+   "name": "Enchanted Glacite"
+  },
+  "ENCHANTED_GOLD": {
+   "count": 1,
+   "inputs": {
+    "GOLD_INGOT": 160
+   },
+   "name": "Enchanted Gold Ingot"
+  },
+  "ENCHANTED_GOLD_BLOCK": {
+   "count": 1,
+   "inputs": {
+    "ENCHANTED_GOLD": 160
+   },
+   "name": "Enchanted Gold Block"
+  },
+  "ENCHANTED_IRON": {
+   "count": 1,
+   "inputs": {
+    "IRON_INGOT": 160
+   },
+   "name": "Enchanted Iron Ingot"
+  },
+  "ENCHANTED_IRON_BLOCK": {
+   "count": 1,
+   "inputs": {
+    "ENCHANTED_IRON": 160
+   },
+   "name": "Enchanted Iron Block"
+  },
+  "ENCHANTED_MITHRIL": {
+   "count": 1,
+   "inputs": {
+    "MITHRIL_ORE": 160
+   },
+   "name": "Enchanted Mithril"
+  },
+  "ENCHANTED_REDSTONE": {
+   "count": 1,
+   "inputs": {
+    "REDSTONE": 160
+   },
+   "name": "Enchanted Redstone Dust"
+  },
+  "ENCHANTED_REDSTONE_BLOCK": {
+   "count": 1,
+   "inputs": {
+    "ENCHANTED_REDSTONE": 160
+   },
+   "name": "Enchanted Redstone Block"
+  },
+  "ENCHANTED_TITANIUM": {
+   "count": 1,
+   "inputs": {
+    "TITANIUM_ORE": 160
+   },
+   "name": "Enchanted Titanium"
+  },
+  "ENCHANTED_TUNGSTEN": {
+   "count": 1,
+   "inputs": {
+    "TUNGSTEN": 160
+   },
+   "name": "Enchanted Tungsten"
+  },
+  "ENCHANTED_UMBER": {
+   "count": 1,
+   "inputs": {
+    "UMBER": 160
+   },
+   "name": "Enchanted Umber"
+  },
+  "FINE_AMBER_GEM": {
+   "name": "\ue015 Fine Amber Gemstone"
+  },
+  "FINE_AMETHYST_GEM": {
+   "name": "\ue008 Fine Amethyst Gemstone"
+  },
+  "FINE_AQUAMARINE_GEM": {
+   "name": "\ue00c Fine Aquamarine Gemstone"
+  },
+  "FINE_CITRINE_GEM": {
+   "name": "\ue054 Fine Citrine Gemstone"
+  },
+  "FINE_JADE_GEM": {
+   "name": "\ue053 Fine Jade Gemstone"
+  },
+  "FINE_ONYX_GEM": {
+   "name": "\ue007 Fine Onyx Gemstone"
+  },
+  "FINE_PERIDOT_GEM": {
+   "name": "\ue051 Fine Peridot Gemstone"
+  },
+  "FINE_RUBY_GEM": {
+   "name": "\ue010 Fine Ruby Gemstone"
+  },
+  "FINE_SAPPHIRE_GEM": {
+   "name": "\ue003 Fine Sapphire Gemstone"
+  },
+  "FLAWLESS_AMBER_GEM": {
+   "name": "\ue015 Flawless Amber Gemstone"
+  },
+  "FLAWLESS_JADE_GEM": {
+   "name": "\ue053 Flawless Jade Gemstone"
+  },
+  "FLAWLESS_JASPER_GEM": {
+   "name": "\ue00d Flawless Jasper Gemstone"
+  },
+  "FLAWLESS_OPAL_GEM": {
+   "name": "\ue027 Flawless Opal Gemstone"
+  },
+  "FLAWLESS_RUBY_GEM": {
+   "name": "\ue010 Flawless Ruby Gemstone"
+  },
+  "FLAWLESS_SAPPHIRE_GEM": {
+   "name": "\ue003 Flawless Sapphire Gemstone"
+  },
+  "FLAWLESS_TOPAZ_GEM": {
+   "name": "\ue01c Flawless Topaz Gemstone"
+  },
+  "FUEL_TANK": {
+   "count": 1,
+   "hotm": 2,
+   "inputs": {
+    "ENCHANTED_COAL_BLOCK": 2
+   },
+   "name": "Fuel Canister"
+  },
+  "GEMSTONE_DRILL_1": {
+   "count": 1,
+   "hotm": 4,
+   "inputs": {
+    "DRILL_ENGINE": 1,
+    "FINE_RUBY_GEM": 6,
+    "FUEL_TANK": 1
+   },
+   "name": "Ruby Drill TX-15"
+  },
+  "GEMSTONE_DRILL_2": {
+   "count": 1,
+   "hotm": 4,
+   "inputs": {
+    "GEMSTONE_DRILL_1": 1,
+    "GEMSTONE_MIXTURE": 3
+   },
+   "name": "Gemstone Drill LT-522"
+  },
+  "GEMSTONE_DRILL_3": {
+   "count": 1,
+   "hotm": 5,
+   "inputs": {
+    "FLAWLESS_TOPAZ_GEM": 1,
+    "GEMSTONE_DRILL_2": 1,
+    "GEMSTONE_MIXTURE": 3,
+    "MAGMA_CORE": 8
+   },
+   "name": "Topaz Drill KGR-12"
+  },
+  "GEMSTONE_DRILL_4": {
+   "count": 1,
+   "hotm": 6,
+   "inputs": {
+    "FLAWLESS_JASPER_GEM": 1,
+    "GEMSTONE_DRILL_3": 1,
+    "MAGMA_CORE": 16,
+    "TREASURITE": 100
+   },
+   "name": "Jasper Drill X"
+  },
+  "GEMSTONE_FUEL_TANK": {
+   "count": 1,
+   "hotm": 7,
+   "inputs": {
+    "GEMSTONE_MIXTURE": 10,
+    "PRECURSOR_APPARATUS": 4,
+    "TITANIUM_FUEL_TANK": 1
+   },
+   "name": "Gemstone Fuel Tank"
+  },
+  "GEMSTONE_MIXTURE": {
+   "count": 1,
+   "hotm": 4,
+   "inputs": {
+    "FINE_AMBER_GEM": 4,
+    "FINE_AMETHYST_GEM": 4,
+    "FINE_JADE_GEM": 4,
+    "FINE_SAPPHIRE_GEM": 4,
+    "SLUDGE_JUICE": 320
+   },
+   "name": "Gemstone Mixture"
+  },
+  "GLACITE": {
+   "name": "Glacite"
+  },
+  "GLACITE_AMALGAMATION": {
+   "count": 1,
+   "hotm": 7,
+   "inputs": {
+    "ENCHANTED_GLACITE": 256,
+    "FINE_AQUAMARINE_GEM": 4,
+    "FINE_CITRINE_GEM": 4,
+    "FINE_ONYX_GEM": 4,
+    "FINE_PERIDOT_GEM": 4
+   },
+   "name": "Glacite Amalgamation"
+  },
+  "GLACITE_JEWEL": {
+   "name": "Glacite Jewel"
+  },
+  "GOBLIN_EGG": {
+   "name": "Goblin Egg"
+  },
+  "GOBLIN_EGG_BLUE": {
+   "name": "Blue Goblin Egg"
+  },
+  "GOBLIN_EGG_GREEN": {
+   "name": "Green Goblin Egg"
+  },
+  "GOBLIN_EGG_RED": {
+   "name": "Red Goblin Egg"
+  },
+  "GOBLIN_EGG_YELLOW": {
+   "name": "Yellow Goblin Egg"
+  },
+  "GOBLIN_OMELETTE": {
+   "count": 1,
+   "hotm": 3,
+   "inputs": {
+    "GOBLIN_EGG": 96
+   },
+   "name": "Goblin Omelette"
+  },
+  "GOBLIN_OMELETTE_BLUE_CHEESE": {
+   "count": 1,
+   "hotm": 5,
+   "inputs": {
+    "FLAWLESS_SAPPHIRE_GEM": 1,
+    "GOBLIN_EGG_BLUE": 96,
+    "GOBLIN_OMELETTE": 1
+   },
+   "name": "Blue Cheese Goblin Omelette"
+  },
+  "GOBLIN_OMELETTE_PESTO": {
+   "count": 1,
+   "hotm": 5,
+   "inputs": {
+    "FLAWLESS_JADE_GEM": 1,
+    "GOBLIN_EGG_GREEN": 96,
+    "GOBLIN_OMELETTE": 1
+   },
+   "name": "Pesto Goblin Omelette"
+  },
+  "GOBLIN_OMELETTE_SPICY": {
+   "count": 1,
+   "hotm": 5,
+   "inputs": {
+    "FLAWLESS_RUBY_GEM": 1,
+    "GOBLIN_EGG_RED": 96,
+    "GOBLIN_OMELETTE": 1
+   },
+   "name": "Spicy Goblin Omelette"
+  },
+  "GOBLIN_OMELETTE_SUNNY_SIDE": {
+   "count": 1,
+   "hotm": 5,
+   "inputs": {
+    "FLAWLESS_TOPAZ_GEM": 1,
+    "GOBLIN_EGG_YELLOW": 96,
+    "GOBLIN_OMELETTE": 1
+   },
+   "name": "Sunny Side Goblin Omelette"
+  },
+  "GOLDEN_PLATE": {
+   "count": 1,
+   "hotm": 2,
+   "inputs": {
+    "ENCHANTED_GOLD_BLOCK": 2,
+    "GLACITE_JEWEL": 5,
+    "REFINED_DIAMOND": 1
+   },
+   "name": "Golden Plate"
+  },
+  "GOLD_INGOT": {
+   "name": "Gold Ingot"
+  },
+  "IRON_INGOT": {
+   "name": "Iron Ingot"
+  },
+  "MAGMA_CORE": {
+   "name": "Magma Core"
+  },
+  "MITHRIL_DRILL_1": {
+   "count": 1,
+   "hotm": 2,
+   "inputs": {
+    "DRILL_ENGINE": 1,
+    "FUEL_TANK": 1,
+    "REFINED_MITHRIL": 3
+   },
+   "name": "Mithril Drill SX-R226"
+  },
+  "MITHRIL_DRILL_2": {
+   "count": 1,
+   "hotm": 3,
+   "inputs": {
+    "GOLDEN_PLATE": 1,
+    "MITHRIL_DRILL_1": 1,
+    "MITHRIL_PLATE": 1
+   },
+   "name": "Mithril Drill SX-R326"
+  },
+  "MITHRIL_DRILL_ENGINE": {
+   "count": 1,
+   "hotm": 3,
+   "inputs": {
+    "DRILL_ENGINE": 2,
+    "MITHRIL_PLATE": 1
+   },
+   "name": "Mithril-Plated Drill Engine"
+  },
+  "MITHRIL_FUEL_TANK": {
+   "count": 1,
+   "hotm": 3,
+   "inputs": {
+    "FUEL_TANK": 5,
+    "REFINED_DIAMOND": 5,
+    "REFINED_MITHRIL": 10
+   },
+   "name": "Mithril-Infused Fuel Tank"
+  },
+  "MITHRIL_ORE": {
+   "name": "Mithril"
+  },
+  "MITHRIL_PLATE": {
+   "count": 1,
+   "hotm": 3,
+   "inputs": {
+    "ENCHANTED_IRON_BLOCK": 1,
+    "GOLDEN_PLATE": 1,
+    "REFINED_MITHRIL": 5,
+    "REFINED_TITANIUM": 1
+   },
+   "name": "Mithril Plate"
+  },
+  "OPAL_CRYSTAL": {
+   "name": "Opal Crystal"
+  },
+  "PERFECTLY_CUT_FUEL_TANK": {
+   "count": 1,
+   "hotm": 8,
+   "inputs": {
+    "GEMSTONE_FUEL_TANK": 1,
+    "GEMSTONE_MIXTURE": 25,
+    "PLASMA": 32,
+    "PRECURSOR_APPARATUS": 16
+   },
+   "name": "Perfectly-Cut Fuel Tank"
+  },
+  "PERFECT_AMBER_GEM": {
+   "count": 1,
+   "hotm": 5,
+   "inputs": {
+    "AMBER_CRYSTAL": 1,
+    "FLAWLESS_AMBER_GEM": 5
+   },
+   "name": "\ue015 Perfect Amber Gemstone"
+  },
+  "PERFECT_OPAL_GEM": {
+   "count": 1,
+   "hotm": 5,
+   "inputs": {
+    "FLAWLESS_OPAL_GEM": 5,
+    "OPAL_CRYSTAL": 1
+   },
+   "name": "\ue027 Perfect Opal Gemstone"
+  },
+  "PERFECT_PLATE": {
+   "count": 1,
+   "hotm": 10,
+   "inputs": {
+    "MITHRIL_PLATE": 1,
+    "TUNGSTEN_PLATE": 1,
+    "UMBER_PLATE": 1
+   },
+   "name": "Perfect Plate"
+  },
+  "PERFECT_RUBY_GEM": {
+   "count": 1,
+   "hotm": 5,
+   "inputs": {
+    "FLAWLESS_RUBY_GEM": 5,
+    "RUBY_CRYSTAL": 1
+   },
+   "name": "\ue010 Perfect Ruby Gemstone"
+  },
+  "PERFECT_SAPPHIRE_GEM": {
+   "count": 1,
+   "hotm": 5,
+   "inputs": {
+    "FLAWLESS_SAPPHIRE_GEM": 5,
+    "SAPPHIRE_CRYSTAL": 1
+   },
+   "name": "\ue003 Perfect Sapphire Gemstone"
+  },
+  "PLASMA": {
+   "name": "Plasma"
+  },
+  "PRECURSOR_APPARATUS": {
+   "name": "Precursor Apparatus"
+  },
+  "REDSTONE": {
+   "name": "Redstone Dust"
+  },
+  "REFINED_DIAMOND": {
+   "count": 1,
+   "hotm": 2,
+   "inputs": {
+    "ENCHANTED_DIAMOND_BLOCK": 2
+   },
+   "name": "Refined Diamond"
+  },
+  "REFINED_MITHRIL": {
+   "count": 1,
+   "hotm": 2,
+   "inputs": {
+    "ENCHANTED_MITHRIL": 160
+   },
+   "name": "Refined Mithril"
+  },
+  "REFINED_TITANIUM": {
+   "count": 1,
+   "hotm": 2,
+   "inputs": {
+    "ENCHANTED_TITANIUM": 16
+   },
+   "name": "Refined Titanium"
+  },
+  "REFINED_TUNGSTEN": {
+   "count": 1,
+   "hotm": 7,
+   "inputs": {
+    "ENCHANTED_TUNGSTEN": 160
+   },
+   "name": "Refined Tungsten"
+  },
+  "REFINED_UMBER": {
+   "count": 1,
+   "hotm": 7,
+   "inputs": {
+    "ENCHANTED_UMBER": 160
+   },
+   "name": "Refined Umber"
+  },
+  "RUBY_CRYSTAL": {
+   "name": "Ruby Crystal"
+  },
+  "RUBY_POLISHED_DRILL_ENGINE": {
+   "count": 1,
+   "hotm": 7,
+   "inputs": {
+    "DRILL_ENGINE": 5,
+    "PERFECT_RUBY_GEM": 1,
+    "PRECURSOR_APPARATUS": 4,
+    "TITANIUM_DRILL_ENGINE": 1
+   },
+   "name": "Ruby-Polished Drill Engine"
+  },
+  "SAPPHIRE_CRYSTAL": {
+   "name": "Sapphire Crystal"
+  },
+  "SAPPHIRE_POLISHED_DRILL_ENGINE": {
+   "count": 1,
+   "hotm": 8,
+   "inputs": {
+    "DRILL_ENGINE": 5,
+    "PERFECT_SAPPHIRE_GEM": 3,
+    "PLASMA": 16,
+    "PRECURSOR_APPARATUS": 8,
+    "RUBY_POLISHED_DRILL_ENGINE": 1
+   },
+   "name": "Sapphire-Polished Drill Engine"
+  },
+  "SHATTERED_PENDANT": {
+   "name": "Shattered Locket"
+  },
+  "SKYBLOCK_COIN": {
+   "name": "Skyblock Coin"
+  },
+  "SLUDGE_JUICE": {
+   "name": "Sludge Juice"
+  },
+  "STARFALL": {
+   "name": "Starfall"
+  },
+  "STARFALL_SEASONING": {
+   "count": 1,
+   "hotm": 2,
+   "inputs": {
+    "STARFALL": 64,
+    "TREASURITE": 16
+   },
+   "name": "Starfall Seasoning"
+  },
+  "TITANIUM_DRILL_1": {
+   "count": 1,
+   "hotm": 5,
+   "inputs": {
+    "DRILL_ENGINE": 1,
+    "FUEL_TANK": 1,
+    "GOLDEN_PLATE": 6,
+    "REFINED_MITHRIL": 8,
+    "REFINED_TITANIUM": 8
+   },
+   "name": "Titanium Drill DR-X355"
+  },
+  "TITANIUM_DRILL_2": {
+   "count": 1,
+   "hotm": 5,
+   "inputs": {
+    "MITHRIL_PLATE": 5,
+    "REFINED_DIAMOND": 10,
+    "REFINED_TITANIUM": 12,
+    "TITANIUM_DRILL_1": 1
+   },
+   "name": "Titanium Drill DR-X455"
+  },
+  "TITANIUM_DRILL_3": {
+   "count": 1,
+   "hotm": 5,
+   "inputs": {
+    "ENCHANTED_IRON_BLOCK": 2,
+    "MITHRIL_PLATE": 10,
+    "PLASMA": 20,
+    "REFINED_DIAMOND": 20,
+    "REFINED_TITANIUM": 16,
+    "TITANIUM_DRILL_2": 1
+   },
+   "name": "Titanium Drill DR-X555"
+  },
+  "TITANIUM_DRILL_4": {
+   "count": 1,
+   "hotm": 6,
+   "inputs": {
+    "CORLEONITE": 30,
+    "FLAWLESS_RUBY_GEM": 1,
+    "GEMSTONE_MIXTURE": 16,
+    "MITHRIL_PLATE": 10,
+    "REFINED_DIAMOND": 5,
+    "REFINED_TITANIUM": 32,
+    "TITANIUM_DRILL_3": 1
+   },
+   "name": "Titanium Drill DR-X655"
+  },
+  "TITANIUM_DRILL_ENGINE": {
+   "count": 1,
+   "hotm": 5,
+   "inputs": {
+    "DRILL_ENGINE": 2,
+    "MITHRIL_DRILL_ENGINE": 1,
+    "REFINED_TITANIUM": 8
+   },
+   "name": "Titanium-Plated Drill Engine"
+  },
+  "TITANIUM_FUEL_TANK": {
+   "count": 1,
+   "hotm": 5,
+   "inputs": {
+    "FUEL_TANK": 5,
+    "MITHRIL_FUEL_TANK": 1,
+    "REFINED_DIAMOND": 5,
+    "REFINED_TITANIUM": 10
+   },
+   "name": "Titanium-Infused Fuel Tank"
+  },
+  "TITANIUM_ORE": {
+   "name": "Titanium"
+  },
+  "TREASURITE": {
+   "name": "Treasurite"
+  },
+  "TUNGSTEN": {
+   "name": "Tungsten"
+  },
+  "TUNGSTEN_KEYCHAIN": {
+   "count": 1,
+   "hotm": 8,
+   "inputs": {
+    "FUEL_TANK": 5,
+    "PERFECT_OPAL_GEM": 1,
+    "TUNGSTEN_PLATE": 5
+   },
+   "name": "Tungsten Regulator"
+  },
+  "TUNGSTEN_PLATE": {
+   "count": 1,
+   "hotm": 7,
+   "inputs": {
+    "GLACITE_AMALGAMATION": 1,
+    "REFINED_TUNGSTEN": 4
+   },
+   "name": "Tungsten Plate"
+  },
+  "UMBER": {
+   "name": "Umber"
+  },
+  "UMBER_PLATE": {
+   "count": 1,
+   "hotm": 7,
+   "inputs": {
+    "GLACITE_AMALGAMATION": 1,
+    "REFINED_UMBER": 4
+   },
+   "name": "Umber Plate"
+  }
+ },
+ "targets": [
+  "MITHRIL_DRILL_1",
+  "MITHRIL_DRILL_2",
+  "GEMSTONE_DRILL_1",
+  "GEMSTONE_DRILL_2",
+  "GEMSTONE_DRILL_3",
+  "GEMSTONE_DRILL_4",
+  "TITANIUM_DRILL_1",
+  "TITANIUM_DRILL_2",
+  "TITANIUM_DRILL_3",
+  "TITANIUM_DRILL_4",
+  "DIVAN_DRILL",
+  "MITHRIL_DRILL_ENGINE",
+  "TITANIUM_DRILL_ENGINE",
+  "RUBY_POLISHED_DRILL_ENGINE",
+  "SAPPHIRE_POLISHED_DRILL_ENGINE",
+  "AMBER_POLISHED_DRILL_ENGINE",
+  "MITHRIL_FUEL_TANK",
+  "TITANIUM_FUEL_TANK",
+  "GEMSTONE_FUEL_TANK",
+  "PERFECTLY_CUT_FUEL_TANK",
+  "GOBLIN_OMELETTE",
+  "GOBLIN_OMELETTE_PESTO",
+  "GOBLIN_OMELETTE_SPICY",
+  "GOBLIN_OMELETTE_SUNNY_SIDE",
+  "GOBLIN_OMELETTE_BLUE_CHEESE",
+  "TUNGSTEN_KEYCHAIN",
+  "STARFALL_SEASONING",
+  "DRILL_ENGINE",
+  "FUEL_TANK",
+  "GOLDEN_PLATE",
+  "MITHRIL_PLATE",
+  "DIVAN_HELMET",
+  "DIVAN_CHESTPLATE",
+  "DIVAN_LEGGINGS",
+  "DIVAN_BOOTS",
+  "DWARVEN_HANDWARMERS",
+  "DIVAN_PENDANT"
+ ]
+}

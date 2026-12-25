@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "ironmine",
+  "version": "${version}",
+  "name": "Ironmine",
+  "description": "Ironman mining tracker for Hypixel SkyBlock",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.ironmine.IronmineClient"] },
+  "depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.4.1", "java": ">=25", "fabric-api": "*" }
+}

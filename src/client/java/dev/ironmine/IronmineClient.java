@@ -1,0 +1,273 @@
+package dev.ironmine;
+
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
+
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Supplier;
+import java.util.regex.Pattern;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.LongArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.loader.api.FabricLoader;
+
+public class IronmineClient implements ClientModInitializer {
+	/** HotM XP needed in total to reach tiers 1 to 10. */
+	private static final long[] TOTAL_XP = {0, 3000, 12000, 37000, 97000, 197000, 347000, 557000, 847000, 1247000};
+	private static final Pattern STORAGE = Pattern.compile("^(Ender Chest \\(\\d+/\\d+\\)|.*Backpack.*\\(Slot #\\d+\\)|.* Sacks?|Pets.*)$");
+	private static final Pattern COMMISSION = Pattern.compile("^[\\w' ]+ Commission Complete! Visit the King to claim your rewards!$");
+	/** Checklist: label, then the item IDs that count as having it. */
+	private static final String[][] GEAR = {
+			{"Golden Shovel", "GOLD_SPADE"},
+			{"Glacite Armor", "GLACITE_HELMET", "GLACITE_CHESTPLATE", "GLACITE_LEGGINGS", "GLACITE_BOOTS"},
+			{"Mithril Drill SX-R226 or better", "MITHRIL_DRILL_1", "MITHRIL_DRILL_2"},
+			{"Titanium Drill", "TITANIUM_DRILL_1", "TITANIUM_DRILL_2", "TITANIUM_DRILL_3", "TITANIUM_DRILL_4", "DIVAN_DRILL"},
+			{"Sorrow Armor", "SORROW_HELMET", "SORROW_CHESTPLATE", "SORROW_LEGGINGS", "SORROW_BOOTS"},
+			{"Divan Armor", "DIVAN_HELMET", "DIVAN_CHESTPLATE", "DIVAN_LEGGINGS", "DIVAN_BOOTS"},
+			{"Dwarven Handwarmers", "DWARVEN_HANDWARMERS"},
+			{"Pendant of Divan", "DIVAN_PENDANT"}};
+
+	Data data;
+	private Planner planner;
+	State state;
+	private KeyMapping openKey;
+	private Scanner scanner;
+	private Path file;
+	private List<String> hudLines = List.of();
+	private int ticks;
+
+	@Override
+	public void onInitializeClient() {
+		data = Data.load();
+		planner = new Planner(data.items());
+		file = FabricLoader.getInstance().getConfigDir().resolve("ironmine.json");
+		state = State.load(file);
+		scanner = new Scanner(state, data);
+
+		openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.ironmine.open", InputConstants.KEY_I,
+				KeyMapping.Category.register(Identifier.fromNamespaceAndPath("ironmine", "main"))));
+		ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> watch(screen));
+		ClientReceiveMessageEvents.GAME.register(this::chat);
+		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registry) -> dispatcher.register(literal("im")
+				.executes(c -> say(c.getSource(), this::summary))
+				.then(literal("need").then(item().executes(c -> say(c.getSource(),
+						() -> need(StringArgumentType.getString(c, "item"), 40)))))
+				.then(literal("goal").then(item().executes(c -> say(c.getSource(),
+						() -> setGoal(StringArgumentType.getString(c, "item"))))))
+				.then(literal("gear").executes(c -> say(c.getSource(), this::gear)))
+				.then(literal("parts").executes(c -> say(c.getSource(), () -> list(state.drills, "Open your inventory with a drill in it."))))
+				.then(literal("pets").executes(c -> say(c.getSource(), () -> list(state.pets, "Open /pets so I can read them."))))
+				.then(literal("sources").executes(c -> say(c.getSource(), () -> state.sources.isEmpty()
+						? List.of("Nothing scanned yet.") : List.copyOf(state.sources.keySet()))))
+				.then(literal("hotm").then(argument("tier", IntegerArgumentType.integer(1, 10))
+						.then(argument("xpIntoTier", LongArgumentType.longArg(0)).executes(c -> say(c.getSource(), () -> {
+							state.hotmTier = IntegerArgumentType.getInteger(c, "tier");
+							state.hotmXp = LongArgumentType.getLong(c, "xpIntoTier");
+							return summary();
+						})))))
+				.then(literal("target").then(argument("tier", IntegerArgumentType.integer(1, 10)).executes(c -> say(c.getSource(), () -> {
+					state.goalTier = IntegerArgumentType.getInteger(c, "tier");
+					return summary();
+				}))))
+				.then(literal("rate").then(argument("xpPerDay", LongArgumentType.longArg(1)).executes(c -> say(c.getSource(), () -> {
+					state.xpPerDay = LongArgumentType.getLong(c, "xpPerDay");
+					return summary();
+				}))))
+				.then(literal("hud").executes(c -> say(c.getSource(), () -> {
+					state.hud = !state.hud;
+					return List.of("HUD " + (state.hud ? "on" : "off"));
+				})))
+				.then(literal("reset").then(literal("confirm").executes(c -> say(c.getSource(), () -> {
+					reset();
+					return List.of("Cleared scanned items, pets and drills.");
+				}))))));
+
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("ironmine", "goal"), graphics -> {
+			if (!state.hud) return;
+			int y = 4;
+			for (String line : hudLines) {
+				graphics.text(Minecraft.getInstance().font, line, 4, y, 0xFFFFFFFF, true);
+				y += 10;
+			}
+		});
+	}
+
+	private RequiredArgumentBuilder<FabricClientCommandSource, String> item() {
+		return argument("item", StringArgumentType.word()).suggests((context, builder) -> {
+			String typed = builder.getRemaining().toUpperCase(Locale.ROOT);
+			data.targets().stream().filter(id -> id.contains(typed)).forEach(builder::suggest);
+			return builder.buildFuture();
+		});
+	}
+
+	private int say(FabricClientCommandSource source, Supplier<List<String>> lines) {
+		lines.get().forEach(line -> source.sendFeedback(Component.literal(line)));
+		refresh();
+		return 1;
+	}
+
+	private void tick(Minecraft client) {
+		while (openKey.consumeClick()) {
+			resetDay();
+			client.gui.setScreen(new IronScreen(this));
+		}
+		if (client.player == null || ++ticks % 40 != 0) return;
+		Inventory inventory = client.player.getInventory();
+		List<ItemStack> stacks = new ArrayList<>();
+		boolean onSkyBlock = false;
+		for (int i = 0; i < inventory.getContainerSize(); i++) {
+			ItemStack stack = inventory.getItem(i);
+			stacks.add(stack);
+			// Slot 8 holds the SkyBlock Menu star, so other game modes do not wipe the inventory.
+			if (i == 8 && stack.getHoverName().getString().contains("SkyBlock Menu")) onSkyBlock = true;
+		}
+		if (onSkyBlock) {
+			scanner.scan("inventory", stacks);
+			refresh();
+		}
+	}
+
+	/** Re-reads a storage menu while it is open, because contents arrive after it does. */
+	private void watch(Screen screen) {
+		if (!(screen instanceof AbstractContainerScreen<?> container)) return;
+		String title = screen.getTitle().getString();
+		if (!STORAGE.matcher(title).matches()) return;
+		int[] age = {0};
+		ScreenEvents.afterTick(screen).register(current -> {
+			if (++age[0] % 10 != 0) return;
+			List<ItemStack> stacks = new ArrayList<>();
+			for (Slot slot : container.getMenu().slots) {
+				if (!(slot.container instanceof Inventory)) stacks.add(slot.getItem());
+			}
+			// An all-empty menu is usually still loading.
+			if (stacks.stream().allMatch(ItemStack::isEmpty)) return;
+			scanner.scan(title, stacks);
+			refresh();
+		});
+	}
+
+	private void chat(Component message, boolean overlay) {
+		if (overlay || !COMMISSION.matcher(message.getString().strip()).matches()) return;
+		resetDay();
+		state.commissionsToday++;
+		refresh();
+	}
+
+	private void resetDay() {
+		String today = LocalDate.now(ZoneOffset.UTC).toString();
+		if (!today.equals(state.commissionDay)) {
+			state.commissionDay = today;
+			state.commissionsToday = 0;
+		}
+	}
+
+	void reset() {
+		state.sources.clear();
+		state.pets.clear();
+		state.drills.clear();
+		refresh();
+	}
+
+	/** How far along the goal is, from 0 to 1. */
+	double fraction() {
+		long goal = TOTAL_XP[state.goalTier - 1];
+		return goal == 0 ? 1 : Math.min(1.0, (double) (TOTAL_XP[state.hotmTier - 1] + state.hotmXp) / goal);
+	}
+
+	void refresh() {
+		resetDay();
+		List<String> lines = new ArrayList<>();
+		lines.add(progress());
+		lines.add("Commissions today: " + state.commissionsToday);
+		if (!state.goalItem.isEmpty()) lines.addAll(need(state.goalItem, 6));
+		hudLines = lines;
+		state.save(file);
+	}
+
+	String progress() {
+		long total = TOTAL_XP[state.hotmTier - 1] + state.hotmXp;
+		long left = Math.max(0, TOTAL_XP[state.goalTier - 1] - total);
+		long days = (left + state.xpPerDay - 1) / state.xpPerDay;
+		return "HotM " + state.hotmTier + " -> " + state.goalTier + ": " + number(left) + " XP, about " + days + " days";
+	}
+
+	private List<String> summary() {
+		resetDay();
+		return List.of(progress(), "Commissions today: " + state.commissionsToday,
+				"Goal item: " + (state.goalItem.isEmpty() ? "none" : data.name(state.goalItem)),
+				"Commands: need, goal, gear, parts, pets, sources, hotm, target, rate, hud, reset");
+	}
+
+	List<String> need(String raw, int limit) {
+		String id = raw.toUpperCase(Locale.ROOT);
+		Planner.Recipe recipe = data.items().get(id);
+		if (recipe == null || recipe.inputs() == null) return List.of("No recipe for " + raw + ". Press Tab for item IDs.");
+		Map<String, Long> missing = planner.missing(id, state.totals());
+		List<String> lines = new ArrayList<>();
+		lines.add(recipe.name() + (recipe.hotm() > 0 ? " (HotM " + recipe.hotm() + ")" : "")
+				+ (missing.isEmpty() ? ": you have all the materials" : " still needs:"));
+		missing.entrySet().stream().limit(limit)
+				.forEach(e -> lines.add("  " + number(e.getValue()) + " x " + data.name(e.getKey())));
+		if (missing.size() > limit) lines.add("  ...and " + (missing.size() - limit) + " more (press I)");
+		return lines;
+	}
+
+	private List<String> setGoal(String raw) {
+		String id = raw.toUpperCase(Locale.ROOT);
+		if (!data.targets().contains(id)) return List.of("Unknown item. Press Tab for item IDs.");
+		state.goalItem = id;
+		return need(id, 40);
+	}
+
+	List<String> gear() {
+		Map<String, Long> owned = state.totals();
+		List<String> lines = new ArrayList<>();
+		for (String[] row : GEAR) {
+			// Armor needs all four pieces; drill rows accept any one of the IDs.
+			boolean armor = row[0].endsWith("Armor");
+			long have = java.util.Arrays.stream(row, 1, row.length).filter(id -> owned.getOrDefault(id, 0L) > 0).count();
+			boolean done = armor ? have == row.length - 1 : have > 0;
+			lines.add((done ? "[x] " : "[ ] ") + row[0] + (armor && !done && have > 0 ? " (" + have + "/4)" : ""));
+		}
+		return lines;
+	}
+
+	private static List<String> list(Map<String, String> entries, String empty) {
+		if (entries.isEmpty()) return List.of(empty);
+		return entries.entrySet().stream()
+				.map(e -> e.getKey().contains(" @ ") ? e.getKey() + ": " + e.getValue() : e.getValue()).toList();
+	}
+
+	private static String number(long n) {
+		return String.format(Locale.ROOT, "%,d", n);
+	}
+}
