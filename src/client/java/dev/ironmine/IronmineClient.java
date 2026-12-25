@@ -296,6 +296,10 @@ public class IronmineClient implements ClientModInitializer {
 		return planner.tree(id, carried(), forgeContents());
 	}
 
+	List<Planner.Action> next(String id) {
+		return planner.next(id, carried(), forgeContents());
+	}
+
 	Map<String, Long> stillToCollect(String id) {
 		return planner.collect(id, state.totals());
 	}

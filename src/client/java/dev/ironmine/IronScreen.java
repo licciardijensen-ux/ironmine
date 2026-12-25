@@ -285,7 +285,7 @@ public class IronScreen extends Screen {
 				i++;
 			} while (i < steps.size() && steps.get(i).depth() > 0);
 		}
-		List<Entry> all = new ArrayList<>();
+		List<Entry> all = new ArrayList<>(nextEntries(selected));
 		addSection(all, "YOU CAN MAKE THESE NOW", ACCENT, now);
 		addSection(all, "STILL MISSING", ORANGE, needed);
 		addSection(all, "DONE", GREEN, done);
@@ -296,6 +296,36 @@ public class IronScreen extends Screen {
 					"needed", ORANGE, 0)));
 		}
 		return all;
+	}
+
+	/** The "do this next" card for one item. */
+	private List<Entry> nextEntries(String target) {
+		List<Entry> all = new ArrayList<>();
+		all.add(Entry.heading("DO THIS NEXT", TEXT));
+		if (mod.carried().getOrDefault(target, 0L) > 0) {
+			all.add(nextCard(target, "You have the " + mod.data.name(target), "Nothing left to do", GREEN));
+		} else if (mod.forgeContents().getOrDefault(target, 0L) > 0) {
+			all.add(nextCard(target, mod.data.name(target), "In your Forge - collect it when ready", GREEN));
+		} else {
+			List<Planner.Action> actions = mod.next(target);
+			for (Planner.Action action : actions.subList(0, Math.min(2, actions.size()))) {
+				boolean forge = action.seconds() > 0;
+				String title = (forge ? "Forge " : "Craft ") + IronmineClient.number(action.count()) + " x "
+						+ mod.data.name(action.id());
+				String status = forge ? "Takes " + IronmineClient.time(action.seconds()) + " each" : "Instant, do it now";
+				all.add(nextCard(action.id(), title, status, ACCENT));
+			}
+			if (actions.isEmpty()) {
+				mod.stillToCollect(target).entrySet().stream().findFirst().ifPresent(e -> all.add(nextCard(e.getKey(),
+						"Get " + IronmineClient.number(e.getValue()) + " x " + mod.data.name(e.getKey()),
+						"Nothing is ready to forge yet", ORANGE)));
+			}
+		}
+		return all;
+	}
+
+	private static Entry nextCard(String icon, String title, String status, int color) {
+		return new Entry(null, 0, null, icon, title, "", status, color, 0);
 	}
 
 	private static void addSection(List<Entry> all, String title, int color, List<Entry> section) {
@@ -336,6 +366,12 @@ public class IronScreen extends Screen {
 
 	private List<Entry> listEntries() {
 		List<Entry> all = new ArrayList<>();
+		// Suggest a step for the first line that still needs work.
+		mod.shoppingList().stream().filter(w -> !w.done() && mod.data.items().get(w.id()).inputs() != null).findFirst()
+				.ifPresent(w -> {
+					all.addAll(nextEntries(w.id()));
+					all.add(Entry.heading("YOUR LIST", MUTED));
+				});
 		for (Planner.Wanted w : mod.shoppingList()) {
 			String status = w.have() >= w.quantity() ? "Collected" : w.ready() ? "Ready to make"
 					: "Missing " + w.missingKinds() + (w.missingKinds() == 1 ? " material" : " materials");

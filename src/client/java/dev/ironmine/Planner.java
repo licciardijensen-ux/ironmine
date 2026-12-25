@@ -72,6 +72,33 @@ public final class Planner {
 		}
 	}
 
+	/** Something that can be made right now. {@code seconds} is above zero for Forge recipes. */
+	public record Action(String id, long count, int seconds) {}
+
+	/**
+	 * What can be started right now towards {@code target}: Forge jobs first, longest first so they run while you
+	 * mine, then things to craft. Empty if nothing has all its ingredients yet.
+	 */
+	public List<Action> next(String target, Map<String, Long> owned, Map<String, Long> forge) {
+		List<Step> steps = tree(target, owned, forge);
+		List<Action> actions = new ArrayList<>();
+		Recipe goal = recipes.get(target);
+		if (goal == null || goal.inputs() == null) return actions;
+		if (steps.stream().filter(s -> s.depth() == 0).allMatch(s -> s.have() >= s.needed())) {
+			actions.add(new Action(target, 1, goal.seconds()));
+			return actions;
+		}
+		Map<String, Long> found = new LinkedHashMap<>();
+		for (Step step : steps) {
+			if (step.ready() && step.have() < step.needed()) {
+				found.merge(step.id(), Math.min(step.canMake(), step.needed() - step.have()), Long::sum);
+			}
+		}
+		found.forEach((id, n) -> actions.add(new Action(id, n, recipes.get(id).seconds())));
+		actions.sort((a, b) -> Integer.compare(b.seconds(), a.seconds()));
+		return actions;
+	}
+
 	/** How one shopping list line is doing. {@code ready} means the materials for it are all on hand. */
 	public record Wanted(String id, int quantity, long have, boolean ready, int missingKinds) {
 		public boolean done() {
