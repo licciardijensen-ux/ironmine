@@ -13,7 +13,8 @@
     "PRECURSOR_APPARATUS": 16,
     "SAPPHIRE_POLISHED_DRILL_ENGINE": 1
    },
-   "name": "Amber-Polished Drill Engine"
+   "name": "Amber-Polished Drill Engine",
+   "seconds": 30
   },
   "COAL": {
    "name": "Coal"
@@ -35,7 +36,8 @@
     "FLAWLESS_RUBY_GEM": 1,
     "GEMSTONE_MIXTURE": 10
    },
-   "name": "Boots of Divan"
+   "name": "Boots of Divan",
+   "seconds": 86400
   },
   "DIVAN_CHESTPLATE": {
    "count": 1,
@@ -45,7 +47,8 @@
     "FLAWLESS_RUBY_GEM": 1,
     "GEMSTONE_MIXTURE": 10
    },
-   "name": "Chestplate of Divan"
+   "name": "Chestplate of Divan",
+   "seconds": 86400
   },
   "DIVAN_DRILL": {
    "count": 1,
@@ -55,7 +58,8 @@
     "SKYBLOCK_COIN": 50000000,
     "TITANIUM_DRILL_4": 1
    },
-   "name": "Divan's Drill"
+   "name": "Divan's Drill",
+   "seconds": 30
   },
   "DIVAN_FRAGMENT": {
    "name": "Divan Fragment"
@@ -68,7 +72,8 @@
     "FLAWLESS_RUBY_GEM": 1,
     "GEMSTONE_MIXTURE": 10
    },
-   "name": "Helmet of Divan"
+   "name": "Helmet of Divan",
+   "seconds": 86400
   },
   "DIVAN_LEGGINGS": {
    "count": 1,
@@ -78,7 +83,8 @@
     "FLAWLESS_RUBY_GEM": 1,
     "GEMSTONE_MIXTURE": 10
    },
-   "name": "Leggings of Divan"
+   "name": "Leggings of Divan",
+   "seconds": 86400
   },
   "DIVAN_PENDANT": {
    "count": 1,
@@ -88,7 +94,8 @@
     "PERFECT_PLATE": 1,
     "SHATTERED_PENDANT": 1
    },
-   "name": "Pendant of Divan"
+   "name": "Pendant of Divan",
+   "seconds": 604800
   },
   "DRILL_ENGINE": {
    "count": 1,
@@ -99,7 +106,8 @@
     "GOLDEN_PLATE": 1,
     "TREASURITE": 10
    },
-   "name": "Drill Motor"
+   "name": "Drill Motor",
+   "seconds": 108000
   },
   "DWARVEN_HANDWARMERS": {
    "count": 1,
@@ -110,7 +118,8 @@
     "TUNGSTEN_PLATE": 1,
     "UMBER_PLATE": 1
    },
-   "name": "Dwarven Handwarmers"
+   "name": "Dwarven Handwarmers",
+   "seconds": 14400
   },
   "ENCHANTED_COAL": {
    "count": 1,
@@ -271,7 +280,8 @@
    "inputs": {
     "ENCHANTED_COAL_BLOCK": 2
    },
-   "name": "Fuel Canister"
+   "name": "Fuel Canister",
+   "seconds": 36000
   },
   "GEMSTONE_DRILL_1": {
    "count": 1,
@@ -281,7 +291,8 @@
     "FINE_RUBY_GEM": 6,
     "FUEL_TANK": 1
    },
-   "name": "Ruby Drill TX-15"
+   "name": "Ruby Drill TX-15",
+   "seconds": 14400
   },
   "GEMSTONE_DRILL_2": {
    "count": 1,
@@ -290,7 +301,8 @@
     "GEMSTONE_DRILL_1": 1,
     "GEMSTONE_MIXTURE": 3
    },
-   "name": "Gemstone Drill LT-522"
+   "name": "Gemstone Drill LT-522",
+   "seconds": 30
   },
   "GEMSTONE_DRILL_3": {
    "count": 1,
@@ -301,7 +313,8 @@
     "GEMSTONE_MIXTURE": 3,
     "MAGMA_CORE": 8
    },
-   "name": "Topaz Drill KGR-12"
+   "name": "Topaz Drill KGR-12",
+   "seconds": 30
   },
   "GEMSTONE_DRILL_4": {
    "count": 1,
@@ -312,7 +325,8 @@
     "MAGMA_CORE": 16,
     "TREASURITE": 100
    },
-   "name": "Jasper Drill X"
+   "name": "Jasper Drill X",
+   "seconds": 30
   },
   "GEMSTONE_FUEL_TANK": {
    "count": 1,
@@ -322,7 +336,8 @@
     "PRECURSOR_APPARATUS": 4,
     "TITANIUM_FUEL_TANK": 1
    },
-   "name": "Gemstone Fuel Tank"
+   "name": "Gemstone Fuel Tank",
+   "seconds": 30
   },
   "GEMSTONE_MIXTURE": {
    "count": 1,
@@ -334,7 +349,8 @@
     "FINE_SAPPHIRE_GEM": 4,
     "SLUDGE_JUICE": 320
    },
-   "name": "Gemstone Mixture"
+   "name": "Gemstone Mixture",
+   "seconds": 14400
   },
   "GLACITE": {
    "name": "Glacite"
@@ -349,7 +365,8 @@
     "FINE_ONYX_GEM": 4,
     "FINE_PERIDOT_GEM": 4
    },
-   "name": "Glacite Amalgamation"
+   "name": "Glacite Amalgamation",
+   "seconds": 14400
   },
   "GLACITE_JEWEL": {
    "name": "Glacite Jewel"
@@ -375,7 +392,8 @@
    "inputs": {
     "GOBLIN_EGG": 96
    },
-   "name": "Goblin Omelette"
+   "name": "Goblin Omelette",
+   "seconds": 64800
   },
   "GOBLIN_OMELETTE_BLUE_CHEESE": {
    "count": 1,
@@ -385,7 +403,8 @@
     "GOBLIN_EGG_BLUE": 96,
     "GOBLIN_OMELETTE": 1
    },
-   "name": "Blue Cheese Goblin Omelette"
+   "name": "Blue Cheese Goblin Omelette",
+   "seconds": 64800
   },
   "GOBLIN_OMELETTE_PESTO": {
    "count": 1,
@@ -395,7 +414,8 @@
     "GOBLIN_EGG_GREEN": 96,
     "GOBLIN_OMELETTE": 1
    },
-   "name": "Pesto Goblin Omelette"
+   "name": "Pesto Goblin Omelette",
+   "seconds": 64800
   },
   "GOBLIN_OMELETTE_SPICY": {
    "count": 1,
@@ -405,7 +425,8 @@
     "GOBLIN_EGG_RED": 96,
     "GOBLIN_OMELETTE": 1
    },
-   "name": "Spicy Goblin Omelette"
+   "name": "Spicy Goblin Omelette",
+   "seconds": 64800
   },
   "GOBLIN_OMELETTE_SUNNY_SIDE": {
    "count": 1,
@@ -415,7 +436,8 @@
     "GOBLIN_EGG_YELLOW": 96,
     "GOBLIN_OMELETTE": 1
    },
-   "name": "Sunny Side Goblin Omelette"
+   "name": "Sunny Side Goblin Omelette",
+   "seconds": 64800
   },
   "GOLDEN_PLATE": {
    "count": 1,
@@ -425,7 +447,8 @@
     "GLACITE_JEWEL": 5,
     "REFINED_DIAMOND": 1
    },
-   "name": "Golden Plate"
+   "name": "Golden Plate",
+   "seconds": 21600
   },
   "GOLD_INGOT": {
    "name": "Gold Ingot"
@@ -444,7 +467,8 @@
     "FUEL_TANK": 1,
     "REFINED_MITHRIL": 3
    },
-   "name": "Mithril Drill SX-R226"
+   "name": "Mithril Drill SX-R226",
+   "seconds": 14400
   },
   "MITHRIL_DRILL_2": {
    "count": 1,
@@ -454,7 +478,8 @@
     "MITHRIL_DRILL_1": 1,
     "MITHRIL_PLATE": 1
    },
-   "name": "Mithril Drill SX-R326"
+   "name": "Mithril Drill SX-R326",
+   "seconds": 30
   },
   "MITHRIL_DRILL_ENGINE": {
    "count": 1,
@@ -463,7 +488,8 @@
     "DRILL_ENGINE": 2,
     "MITHRIL_PLATE": 1
    },
-   "name": "Mithril-Plated Drill Engine"
+   "name": "Mithril-Plated Drill Engine",
+   "seconds": 86400
   },
   "MITHRIL_FUEL_TANK": {
    "count": 1,
@@ -473,7 +499,8 @@
     "REFINED_DIAMOND": 5,
     "REFINED_MITHRIL": 10
    },
-   "name": "Mithril-Infused Fuel Tank"
+   "name": "Mithril-Infused Fuel Tank",
+   "seconds": 86400
   },
   "MITHRIL_ORE": {
    "name": "Mithril"
@@ -487,7 +514,8 @@
     "REFINED_MITHRIL": 5,
     "REFINED_TITANIUM": 1
    },
-   "name": "Mithril Plate"
+   "name": "Mithril Plate",
+   "seconds": 64800
   },
   "OPAL_CRYSTAL": {
    "name": "Opal Crystal"
@@ -501,7 +529,8 @@
     "PLASMA": 32,
     "PRECURSOR_APPARATUS": 16
    },
-   "name": "Perfectly-Cut Fuel Tank"
+   "name": "Perfectly-Cut Fuel Tank",
+   "seconds": 30
   },
   "PERFECT_AMBER_GEM": {
    "count": 1,
@@ -510,7 +539,8 @@
     "AMBER_CRYSTAL": 1,
     "FLAWLESS_AMBER_GEM": 5
    },
-   "name": "\ue015 Perfect Amber Gemstone"
+   "name": "\ue015 Perfect Amber Gemstone",
+   "seconds": 72000
   },
   "PERFECT_OPAL_GEM": {
    "count": 1,
@@ -519,7 +549,8 @@
     "FLAWLESS_OPAL_GEM": 5,
     "OPAL_CRYSTAL": 1
    },
-   "name": "\ue027 Perfect Opal Gemstone"
+   "name": "\ue027 Perfect Opal Gemstone",
+   "seconds": 72000
   },
   "PERFECT_PLATE": {
    "count": 1,
@@ -529,7 +560,8 @@
     "TUNGSTEN_PLATE": 1,
     "UMBER_PLATE": 1
    },
-   "name": "Perfect Plate"
+   "name": "Perfect Plate",
+   "seconds": 1800
   },
   "PERFECT_RUBY_GEM": {
    "count": 1,
@@ -538,7 +570,8 @@
     "FLAWLESS_RUBY_GEM": 5,
     "RUBY_CRYSTAL": 1
    },
-   "name": "\ue010 Perfect Ruby Gemstone"
+   "name": "\ue010 Perfect Ruby Gemstone",
+   "seconds": 72000
   },
   "PERFECT_SAPPHIRE_GEM": {
    "count": 1,
@@ -547,7 +580,8 @@
     "FLAWLESS_SAPPHIRE_GEM": 5,
     "SAPPHIRE_CRYSTAL": 1
    },
-   "name": "\ue003 Perfect Sapphire Gemstone"
+   "name": "\ue003 Perfect Sapphire Gemstone",
+   "seconds": 72000
   },
   "PLASMA": {
    "name": "Plasma"
@@ -564,7 +598,8 @@
    "inputs": {
     "ENCHANTED_DIAMOND_BLOCK": 2
    },
-   "name": "Refined Diamond"
+   "name": "Refined Diamond",
+   "seconds": 28800
   },
   "REFINED_MITHRIL": {
    "count": 1,
@@ -572,7 +607,8 @@
    "inputs": {
     "ENCHANTED_MITHRIL": 160
    },
-   "name": "Refined Mithril"
+   "name": "Refined Mithril",
+   "seconds": 21600
   },
   "REFINED_TITANIUM": {
    "count": 1,
@@ -580,7 +616,8 @@
    "inputs": {
     "ENCHANTED_TITANIUM": 16
    },
-   "name": "Refined Titanium"
+   "name": "Refined Titanium",
+   "seconds": 43200
   },
   "REFINED_TUNGSTEN": {
    "count": 1,
@@ -588,7 +625,8 @@
    "inputs": {
     "ENCHANTED_TUNGSTEN": 160
    },
-   "name": "Refined Tungsten"
+   "name": "Refined Tungsten",
+   "seconds": 3600
   },
   "REFINED_UMBER": {
    "count": 1,
@@ -596,7 +634,8 @@
    "inputs": {
     "ENCHANTED_UMBER": 160
    },
-   "name": "Refined Umber"
+   "name": "Refined Umber",
+   "seconds": 3600
   },
   "RUBY_CRYSTAL": {
    "name": "Ruby Crystal"
@@ -610,7 +649,8 @@
     "PRECURSOR_APPARATUS": 4,
     "TITANIUM_DRILL_ENGINE": 1
    },
-   "name": "Ruby-Polished Drill Engine"
+   "name": "Ruby-Polished Drill Engine",
+   "seconds": 30
   },
   "SAPPHIRE_CRYSTAL": {
    "name": "Sapphire Crystal"
@@ -625,7 +665,8 @@
     "PRECURSOR_APPARATUS": 8,
     "RUBY_POLISHED_DRILL_ENGINE": 1
    },
-   "name": "Sapphire-Polished Drill Engine"
+   "name": "Sapphire-Polished Drill Engine",
+   "seconds": 30
   },
   "SHATTERED_PENDANT": {
    "name": "Shattered Locket"
@@ -646,7 +687,8 @@
     "STARFALL": 64,
     "TREASURITE": 16
    },
-   "name": "Starfall Seasoning"
+   "name": "Starfall Seasoning",
+   "seconds": 64800
   },
   "TITANIUM_DRILL_1": {
    "count": 1,
@@ -658,7 +700,8 @@
     "REFINED_MITHRIL": 8,
     "REFINED_TITANIUM": 8
    },
-   "name": "Titanium Drill DR-X355"
+   "name": "Titanium Drill DR-X355",
+   "seconds": 14400
   },
   "TITANIUM_DRILL_2": {
    "count": 1,
@@ -669,7 +712,8 @@
     "REFINED_TITANIUM": 12,
     "TITANIUM_DRILL_1": 1
    },
-   "name": "Titanium Drill DR-X455"
+   "name": "Titanium Drill DR-X455",
+   "seconds": 30
   },
   "TITANIUM_DRILL_3": {
    "count": 1,
@@ -682,7 +726,8 @@
     "REFINED_TITANIUM": 16,
     "TITANIUM_DRILL_2": 1
    },
-   "name": "Titanium Drill DR-X555"
+   "name": "Titanium Drill DR-X555",
+   "seconds": 30
   },
   "TITANIUM_DRILL_4": {
    "count": 1,
@@ -696,7 +741,8 @@
     "REFINED_TITANIUM": 32,
     "TITANIUM_DRILL_3": 1
    },
-   "name": "Titanium Drill DR-X655"
+   "name": "Titanium Drill DR-X655",
+   "seconds": 30
   },
   "TITANIUM_DRILL_ENGINE": {
    "count": 1,
@@ -706,7 +752,8 @@
     "MITHRIL_DRILL_ENGINE": 1,
     "REFINED_TITANIUM": 8
    },
-   "name": "Titanium-Plated Drill Engine"
+   "name": "Titanium-Plated Drill Engine",
+   "seconds": 30
   },
   "TITANIUM_FUEL_TANK": {
    "count": 1,
@@ -717,7 +764,8 @@
     "REFINED_DIAMOND": 5,
     "REFINED_TITANIUM": 10
    },
-   "name": "Titanium-Infused Fuel Tank"
+   "name": "Titanium-Infused Fuel Tank",
+   "seconds": 30
   },
   "TITANIUM_ORE": {
    "name": "Titanium"
@@ -736,7 +784,8 @@
     "PERFECT_OPAL_GEM": 1,
     "TUNGSTEN_PLATE": 5
    },
-   "name": "Tungsten Regulator"
+   "name": "Tungsten Regulator",
+   "seconds": 64800
   },
   "TUNGSTEN_PLATE": {
    "count": 1,
@@ -745,7 +794,8 @@
     "GLACITE_AMALGAMATION": 1,
     "REFINED_TUNGSTEN": 4
    },
-   "name": "Tungsten Plate"
+   "name": "Tungsten Plate",
+   "seconds": 10800
   },
   "UMBER": {
    "name": "Umber"
@@ -757,7 +807,8 @@
     "GLACITE_AMALGAMATION": 1,
     "REFINED_UMBER": 4
    },
-   "name": "Umber Plate"
+   "name": "Umber Plate",
+   "seconds": 10800
   }
  },
  "targets": [

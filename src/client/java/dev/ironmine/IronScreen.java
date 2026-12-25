@@ -1,10 +1,14 @@
 package dev.ironmine;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -28,6 +32,17 @@ public class IronScreen extends Screen {
 	private static String selected = "MITHRIL_DRILL_1";
 	private static String search = "";
 
+	/** One row of the Craft tab. {@code key} is set when clicking it opens or closes something. */
+	private record Entry(String key, int depth, String label, ChatFormatting color, String note) {}
+
+	private static final Set<String> open = new HashSet<>();
+
+	private final List<Button> entryButtons = new ArrayList<>();
+	private final List<Entry> shown = new ArrayList<>();
+	private final List<Integer> shownY = new ArrayList<>();
+	private List<Entry> entries = List.of();
+	private int listWidth, craftScroll;
+
 	private final IronmineClient mod;
 	private final List<Button> recipeButtons = new ArrayList<>();
 	private int left, panelWidth, scroll, page;
@@ -43,6 +58,10 @@ public class IronScreen extends Screen {
 		panelWidth = Math.min(width - 16, 420);
 		left = (width - panelWidth) / 2;
 		recipeButtons.clear();
+		entryButtons.clear();
+		shown.clear();
+		shownY.clear();
+		listWidth = Math.min(150, panelWidth * 2 / 5);
 
 		int tabWidth = panelWidth / Tab.values().length;
 		for (Tab t : Tab.values()) {
@@ -117,10 +136,16 @@ public class IronScreen extends Screen {
 	}
 
 	private void initCraft() {
-		searchBox(left, 42, 150);
-		button("<", left + 96, height - 24, 20, b -> turn(-1));
-		button(">", left + 120, height - 24, 20, b -> turn(1));
+		searchBox(left, 42, listWidth);
+		button("<", left, height - 24, 20, b -> turn(-1));
+		button(">", left + 24, height - 24, 20, b -> turn(1));
+		button("Close all", left + 50, height - 24, 70, b -> {
+			open.clear();
+			craftScroll = 0;
+			updateEntries();
+		});
 		updateRecipeButtons();
+		updateEntries();
 	}
 
 	private int rows() {
@@ -146,17 +171,142 @@ public class IronScreen extends Screen {
 		int rows = rows();
 		for (int i = 0; i < rows && page * rows + i < found.size(); i++) {
 			String id = found.get(page * rows + i);
-			recipeButtons.add(button(mod.data.name(id), left, 64 + i * 21, 150, b -> {
+			recipeButtons.add(button(mod.data.name(id), left, 64 + i * 21, listWidth, b -> {
 				selected = id;
-				scroll = 0;
+				craftScroll = 0;
+				open.clear();
+				updateEntries();
 			}));
+		}
+	}
+
+	/** Rebuilds the organised list for the selected item. */
+	private void updateEntries() {
+		List<Planner.Step> steps = mod.plan(selected);
+		List<Entry> ready = new ArrayList<>();
+		List<Entry> needed = new ArrayList<>();
+		List<Entry> done = new ArrayList<>();
+
+		// Each top-level ingredient and its sub-steps go together into one section.
+		for (int i = 0; i < steps.size(); ) {
+			Planner.Step top = steps.get(i);
+			List<Entry> section = top.have() >= top.needed() ? done : top.canMake() >= top.needed() - top.have() ? ready : needed;
+			int hiddenBelow = Integer.MAX_VALUE;
+			String[] path = new String[16];
+			do {
+				Planner.Step step = steps.get(i);
+				path[step.depth()] = (step.depth() == 0 ? selected : path[step.depth() - 1]) + "/" + step.id();
+				if (step.depth() <= hiddenBelow) {
+					boolean parent = i + 1 < steps.size() && steps.get(i + 1).depth() > step.depth();
+					boolean expanded = open.contains(path[step.depth()]);
+					hiddenBelow = parent && !expanded ? step.depth() : Integer.MAX_VALUE;
+					section.add(entry(step, parent ? path[step.depth()] : null, expanded));
+				}
+				i++;
+			} while (i < steps.size() && steps.get(i).depth() > 0);
+		}
+
+		List<Entry> all = new ArrayList<>();
+		addSection(all, "Ready to make", ChatFormatting.AQUA, ready);
+		addSection(all, "Still needed", ChatFormatting.GOLD, needed);
+		addSection(all, "Got it", ChatFormatting.GREEN, done);
+
+		Map<String, Long> raw = mod.stillToCollect(selected);
+		if (!raw.isEmpty()) {
+			boolean expanded = open.contains("raw");
+			all.add(new Entry("raw", 0, (expanded ? "[-] " : "[+] ") + "Raw materials to collect (" + raw.size() + ")",
+					ChatFormatting.YELLOW, ""));
+			if (expanded) {
+				raw.forEach((id, n) -> all.add(new Entry(null, 1,
+						IronmineClient.number(n) + " x " + mod.data.name(id), ChatFormatting.WHITE, "")));
+			}
+		}
+		entries = all;
+		craftScroll = Math.max(0, Math.min(craftScroll, entries.size() - 1));
+		placeEntries();
+	}
+
+	private static void addSection(List<Entry> all, String title, ChatFormatting color, List<Entry> section) {
+		if (section.isEmpty()) return;
+		all.add(new Entry(null, -1, title, color, ""));
+		all.addAll(section);
+	}
+
+	private Entry entry(Planner.Step step, String key, boolean expanded) {
+		String arrow = key == null ? "" : expanded ? "[-] " : "[+] ";
+		String label = arrow + mod.data.name(step.id()) + "  " + IronmineClient.number(step.have()) + "/"
+				+ IronmineClient.number(step.needed());
+		ChatFormatting color = step.have() >= step.needed() ? ChatFormatting.GREEN : ChatFormatting.WHITE;
+		return new Entry(key, step.depth(), label, color, note(step));
+	}
+
+	/** What the owned materials are worth as this item, and how long it takes. */
+	private String note(Planner.Step step) {
+		String forging = step.inForge() > 0 ? IronmineClient.number(step.inForge()) + " in Forge" : "";
+		if (step.have() >= step.needed()) return forging;
+		Planner.Recipe recipe = mod.data.items().get(step.id());
+		if (recipe == null || recipe.inputs() == null) return forging;
+
+		String time = recipe.seconds() > 0 ? "forge " + IronmineClient.time(recipe.seconds()) + " each" : "";
+		String text;
+		if (step.canMake() > 0) {
+			String verb = !step.ready() ? "Mats for " : recipe.seconds() > 0 ? "Can forge " : "Can craft ";
+			text = verb + IronmineClient.number(step.canMake()) + (time.isEmpty() ? "" : ", " + time);
+		} else {
+			text = time.isEmpty() ? "" : "F" + time.substring(1);
+		}
+		return forging.isEmpty() ? text : forging + (text.isEmpty() ? "" : ", " + text);
+	}
+
+	/** Puts buttons on the rows that are on screen. */
+	private void placeEntries() {
+		entryButtons.forEach(this::removeWidget);
+		entryButtons.clear();
+		shown.clear();
+		shownY.clear();
+		int x = left + listWidth + 8;
+		int y = 56;
+		for (int i = craftScroll; i < entries.size(); i++) {
+			Entry e = entries.get(i);
+			int rowHeight = e.note().isEmpty() ? 15 : 26;
+			if (y + rowHeight > height - 27) break;
+			shown.add(e);
+			shownY.add(y);
+			if (e.key() != null) {
+				int indent = Math.max(0, e.depth()) * 8;
+				Button b = Button.builder(Component.literal(e.label()).withStyle(e.color()), pressed -> {
+					if (!open.remove(e.key())) open.add(e.key());
+					updateEntries();
+				}).bounds(x + indent, y, left + panelWidth - x - indent, 14).build();
+				entryButtons.add(addRenderableWidget(b));
+			}
+			y += rowHeight;
+		}
+	}
+
+	private void drawCraft(GuiGraphicsExtractor graphics) {
+		int x = left + listWidth + 8;
+		Planner.Recipe recipe = mod.data.items().get(selected);
+		String title = mod.data.name(selected) + (recipe.hotm() > 0 ? " (HotM " + recipe.hotm() + ")" : "");
+		graphics.text(font, title, x, 40, GOLD, true);
+		for (int i = 0; i < shown.size(); i++) {
+			Entry e = shown.get(i);
+			int indent = Math.max(0, e.depth()) * 8;
+			int y = shownY.get(i);
+			if (e.key() == null) {
+				graphics.text(font, Component.literal(e.label()).withStyle(e.color()), x + indent, y + 3, WHITE, true);
+			}
+			if (!e.note().isEmpty()) graphics.text(font, e.note(), x + indent + 4, y + 16, GREY, true);
+		}
+		if (!mod.state.sources.containsKey(State.FORGE)) {
+			graphics.text(font, "Forge not checked yet", left + 126, height - 18, GREY, true);
 		}
 	}
 
 	/** Lines of the scrollable area on the current tab. */
 	private List<String> content() {
 		return switch (tab) {
-			case CRAFT -> mod.need(selected);
+			case CRAFT -> List.of();
 			case GEAR -> mod.gear();
 			case ITEMS -> mod.state.totals().entrySet().stream()
 					.filter(e -> mod.data.name(e.getKey()).toLowerCase(Locale.ROOT).replace('_', ' ')
@@ -195,8 +345,13 @@ public class IronScreen extends Screen {
 			return;
 		}
 
-		int x = tab == Tab.CRAFT ? left + 158 : left;
-		int top = tab == Tab.CRAFT ? 44 : tab == Tab.ITEMS ? 66 : 46;
+		if (tab == Tab.CRAFT) {
+			drawCraft(graphics);
+			return;
+		}
+
+		int x = left;
+		int top = tab == Tab.ITEMS ? 66 : 46;
 		List<String> lines = new ArrayList<>();
 		// Wrap long lines by characters so nothing runs off the panel.
 		int chars = Math.max(20, (left + panelWidth - x) / 6);
@@ -237,8 +392,14 @@ public class IronScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-		if (tab == Tab.CRAFT && mouseX < left + 154) {
+		if (tab == Tab.CRAFT && mouseX < left + listWidth + 4) {
 			turn(scrollY > 0 ? -1 : 1);
+		} else if (tab == Tab.CRAFT) {
+			int next = Math.max(0, Math.min(entries.size() - 1, craftScroll - (int) Math.signum(scrollY)));
+			if (next != craftScroll) {
+				craftScroll = next;
+				placeEntries();
+			}
 		} else {
 			scroll = Math.max(0, scroll - (int) Math.signum(scrollY) * 3);
 		}

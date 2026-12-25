@@ -9,10 +9,13 @@ import java.util.HashSet;
 
 /** Works out what is still missing for an item. Plain Java, no Minecraft classes. */
 public final class Planner {
-	public record Recipe(String name, int hotm, int count, Map<String, Integer> inputs) {}
+	public record Recipe(String name, int hotm, int count, Map<String, Integer> inputs, int seconds) {}
 
-	/** One step of the crafting tree: {@code have} of {@code needed} are already owned. */
-	public record Step(int depth, String id, long needed, long have, long inForge) {}
+	/**
+	 * One step of the crafting tree: {@code have} of {@code needed} are already owned. {@code canMake} more can be
+	 * made from owned materials, and {@code ready} means their direct ingredients are all on hand.
+	 */
+	public record Step(int depth, String id, long needed, long have, long inForge, long canMake, boolean ready) {}
 
 	private final Map<String, Recipe> recipes;
 
@@ -47,16 +50,40 @@ public final class Planner {
 		if (used > 0) stock.merge(id, -used, Long::sum);
 		long fromForge = Math.min(forging.getOrDefault(id, 0L), used);
 		if (fromForge > 0) forging.merge(id, -fromForge, Long::sum);
-		steps.add(new Step(depth, id, quantity, used, fromForge));
-
 		long left = quantity - used;
 		Recipe recipe = recipes.get(id);
+		long canMake = canMake(id, left, stock, path);
+		boolean ready = false;
+		if (canMake > 0) {
+			long batches = (canMake + recipe.count() - 1) / recipe.count();
+			ready = recipe.inputs().entrySet().stream()
+					.allMatch(e -> stock.getOrDefault(e.getKey(), 0L) >= e.getValue() * batches);
+		}
+		steps.add(new Step(depth, id, quantity, used, fromForge, canMake, ready));
+
 		if (left == 0 || recipe == null || recipe.inputs() == null || !path.add(id)) return;
 		long batches = (left + recipe.count() - 1) / recipe.count();
 		recipe.inputs().forEach((input, n) -> step(input, n * batches, depth + 1, stock, forging, steps, path));
 		long spare = batches * recipe.count() - left;
 		if (spare > 0) stock.merge(id, spare, Long::sum);
 		path.remove(id);
+	}
+
+	/** The most of {@code id}, up to {@code max}, that can be made from what is in stock. */
+	private long canMake(String id, long max, Map<String, Long> stock, Set<String> path) {
+		Recipe recipe = recipes.get(id);
+		if (max == 0 || recipe == null || recipe.inputs() == null) return 0;
+		long low = 0, high = max;
+		while (low < high) {
+			long middle = (low + high + 1) / 2;
+			Map<String, Long> copy = new LinkedHashMap<>(stock);
+			copy.remove(id);
+			Map<String, Long> missing = new LinkedHashMap<>();
+			need(id, middle, copy, missing, new HashSet<>(path));
+			if (missing.isEmpty()) low = middle;
+			else high = middle - 1;
+		}
+		return low;
 	}
 
 	private void need(String id, long quantity, Map<String, Long> stock, Map<String, Long> missing, Set<String> path) {

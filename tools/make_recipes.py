@@ -43,7 +43,10 @@ def recipe_of(item, data):
         else:
             for slot in ("A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2", "C3"):
                 add(inputs, r.get(slot, ""))
-        return {"count": int(r.get("count", 1)) or 1, "inputs": inputs}
+        entry = {"count": int(r.get("count", 1)) or 1, "inputs": inputs}
+        if kind == "forge":
+            entry["seconds"] = int(r.get("duration", 0))
+        return entry
     return None
 
 items, todo = {}, list(TARGETS)

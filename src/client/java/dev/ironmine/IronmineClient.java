@@ -209,6 +209,32 @@ public class IronmineClient implements ClientModInitializer {
 				"Commands: need, gear, parts, pets, sources, hotm, target, rate, reset");
 	}
 
+	Map<String, Long> forgeContents() {
+		return state.sources.getOrDefault(State.FORGE, Map.of());
+	}
+
+	/** Everything owned outside the Forge. */
+	Map<String, Long> carried() {
+		Map<String, Long> owned = state.totals();
+		forgeContents().forEach((item, n) -> owned.merge(item, -n, Long::sum));
+		return owned;
+	}
+
+	List<Planner.Step> plan(String id) {
+		return planner.tree(id, carried(), forgeContents());
+	}
+
+	Map<String, Long> stillToCollect(String id) {
+		return planner.missing(id, state.totals());
+	}
+
+	static String time(long seconds) {
+		if (seconds < 60) return seconds + "s";
+		long hours = seconds / 3600, minutes = seconds % 3600 / 60;
+		if (hours == 0) return minutes + "m";
+		return hours + "h" + (minutes > 0 ? " " + minutes + "m" : "");
+	}
+
 	/** Every form needed for an item, then the raw materials left to collect. */
 	List<String> need(String raw) {
 		String id = raw.toUpperCase(Locale.ROOT);
@@ -258,7 +284,7 @@ public class IronmineClient implements ClientModInitializer {
 				.map(e -> e.getKey().contains(" @ ") ? e.getKey() + ": " + e.getValue() : e.getValue()).toList();
 	}
 
-	private static String number(long n) {
+	static String number(long n) {
 		return String.format(Locale.ROOT, "%,d", n);
 	}
 }

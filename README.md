@@ -5,7 +5,7 @@ Ironman mining tracker for Hypixel SkyBlock. Fabric, Minecraft 26.2. **Builds su
 ## Build
 1. Install a JDK 25 (e.g. Adoptium Temurin 25).
 2. In this folder run `gradlew.bat build` (Windows) or `./gradlew build` (Mac/Linux).
-3. Copy `build/libs/ironmine-0.3.0+26.2.jar` (not the `-sources` one) into your `mods` folder, along with Fabric API.
+3. Copy `build/libs/ironmine-0.4.0+26.2.jar` (not the `-sources` one) into your `mods` folder, along with Fabric API.
    You need Fabric Loader for 26.2 installed.
 
 ## First run
