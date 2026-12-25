@@ -17,7 +17,7 @@ import net.minecraft.network.chat.Component;
 /** The mod's menu. Vanilla buttons take the clicks and are painted over with a flat style. */
 public class IronScreen extends Screen {
 	private enum Tab {
-		PROGRESS("HotM", "MITHRIL_ORE"), COMMS("Comms", "DIVAN_PENDANT"), CRAFT("Craft", "MITHRIL_DRILL_1"), LIST("List", "REFINED_MITHRIL"),
+		NEXT("Next", "DRILL_ENGINE"), PROGRESS("HotM", "MITHRIL_ORE"), COMMS("Comms", "DIVAN_PENDANT"), CRAFT("Craft", "MITHRIL_DRILL_1"), LIST("List", "REFINED_MITHRIL"),
 		GEAR("Gear", "DIVAN_CHESTPLATE"), ITEMS("Items", "ENCHANTED_COAL"), PETS("Pets", "GOBLIN_OMELETTE");
 
 		final String label, icon;
@@ -53,7 +53,7 @@ public class IronScreen extends Screen {
 	private static final int ORANGE = 0xFFFFB454;
 
 	// Remembered while the game is running, so the menu reopens where you left it.
-	private static Tab tab = Tab.CRAFT;
+	private static Tab tab = Tab.NEXT;
 	private static String selected = "MITHRIL_DRILL_1";
 	private static String search = "";
 	private static final Set<String> open = new HashSet<>();
@@ -251,6 +251,7 @@ public class IronScreen extends Screen {
 
 	private void refreshEntries() {
 		entries = switch (tab) {
+			case NEXT -> nextEntries();
 			case CRAFT -> craftEntries();
 			case LIST -> listEntries();
 			case GEAR -> gearEntries();
@@ -285,7 +286,7 @@ public class IronScreen extends Screen {
 				i++;
 			} while (i < steps.size() && steps.get(i).depth() > 0);
 		}
-		List<Entry> all = new ArrayList<>(nextEntries(selected));
+		List<Entry> all = new ArrayList<>();
 		addSection(all, "YOU CAN MAKE THESE NOW", ACCENT, now);
 		addSection(all, "STILL MISSING", ORANGE, needed);
 		addSection(all, "DONE", GREEN, done);
@@ -298,30 +299,76 @@ public class IronScreen extends Screen {
 		return all;
 	}
 
-	/** The "do this next" card for one item. */
-	private List<Entry> nextEntries(String target) {
+	/** One thing to do now, and what comes after it, worked out from the shopping list. */
+	private List<Entry> nextEntries() {
 		List<Entry> all = new ArrayList<>();
-		all.add(Entry.heading("DO THIS NEXT", TEXT));
-		if (mod.carried().getOrDefault(target, 0L) > 0) {
-			all.add(nextCard(target, "You have the " + mod.data.name(target), "Nothing left to do", GREEN));
-		} else if (mod.forgeContents().getOrDefault(target, 0L) > 0) {
-			all.add(nextCard(target, mod.data.name(target), "In your Forge - collect it when ready", GREEN));
-		} else {
-			List<Planner.Action> actions = mod.next(target);
-			for (Planner.Action action : actions.subList(0, Math.min(2, actions.size()))) {
-				boolean forge = action.seconds() > 0;
-				String title = (forge ? "Forge " : "Craft ") + IronmineClient.number(action.count()) + " x "
-						+ mod.data.name(action.id());
-				String status = forge ? "Takes " + IronmineClient.time(action.seconds()) + " each" : "Instant, do it now";
-				all.add(nextCard(action.id(), title, status, ACCENT));
-			}
-			if (actions.isEmpty()) {
-				mod.stillToCollect(target).entrySet().stream().findFirst().ifPresent(e -> all.add(nextCard(e.getKey(),
-						"Get " + IronmineClient.number(e.getValue()) + " x " + mod.data.name(e.getKey()),
-						"Nothing is ready to forge yet", ORANGE)));
+		if (mod.state.shopping.isEmpty()) {
+			all.add(Entry.heading("Your shopping list is empty.", TEXT));
+			all.add(Entry.heading("Add something in the List tab.", MUTED));
+			return all;
+		}
+		Map<String, Long> carried = mod.carried();
+		Map<String, Long> forging = mod.forgeContents();
+
+		// Take the first list item with something ready to start; otherwise the first that needs materials.
+		String doing = null, gathering = null, waiting = null;
+		for (var line : mod.state.shopping.entrySet()) {
+			String id = line.getKey();
+			long have = carried.getOrDefault(id, 0L);
+			if (have >= line.getValue()) continue;
+			if (have + forging.getOrDefault(id, 0L) >= line.getValue()) {
+				if (waiting == null) waiting = id;
+			} else if (!mod.next(id).isEmpty()) {
+				doing = id;
+				break;
+			} else if (gathering == null) {
+				gathering = id;
 			}
 		}
+
+		String target = doing != null ? doing : gathering;
+		if (target == null) {
+			if (waiting != null) {
+				all.add(Entry.heading("DO THIS NOW", ACCENT));
+				all.add(nextCard(waiting, "Wait for your Forge", mod.data.name(waiting) + " is cooking", ORANGE));
+			} else {
+				all.add(Entry.heading("ALL DONE!", GREEN));
+				all.add(Entry.heading("You have everything on your list.", MUTED));
+			}
+			return all;
+		}
+
+		all.add(Entry.heading("DO THIS NOW", ACCENT));
+		if (doing != null) {
+			List<Planner.Action> actions = mod.next(doing);
+			all.add(actionCard(actions.get(0), ACCENT));
+			if (actions.size() > 1) {
+				all.add(Entry.heading("AFTER THAT", MUTED));
+				all.add(actionCard(actions.get(1), MUTED));
+			}
+		} else {
+			Planner.Recipe recipe = mod.data.items().get(target);
+			// A plain material has no recipe: just say how many more to get.
+			Map<String, Long> missing = recipe.inputs() == null
+					? Map.of(target, mod.state.shopping.get(target) - carried.getOrDefault(target, 0L))
+					: mod.stillToCollect(target);
+			var get = missing.entrySet().stream().toList();
+			for (int i = 0; i < Math.min(2, get.size()); i++) {
+				if (i == 1) all.add(Entry.heading("AFTER THAT", MUTED));
+				String id = get.get(i).getKey();
+				all.add(nextCard(id, "Get " + IronmineClient.number(get.get(i).getValue()) + " x " + mod.data.name(id),
+						"Go and collect it", i == 0 ? ORANGE : MUTED));
+			}
+		}
+		all.add(Entry.heading("For: " + mod.data.name(target), MUTED));
 		return all;
+	}
+
+	private Entry actionCard(Planner.Action action, int color) {
+		boolean forge = action.seconds() > 0;
+		String title = (forge ? "Forge " : "Craft ") + IronmineClient.number(action.count()) + " x " + mod.data.name(action.id());
+		String status = forge ? "Put it in the Forge - " + IronmineClient.time(action.seconds()) + " each" : "Craft it now";
+		return nextCard(action.id(), title, status, color);
 	}
 
 	private static Entry nextCard(String icon, String title, String status, int color) {
@@ -366,12 +413,6 @@ public class IronScreen extends Screen {
 
 	private List<Entry> listEntries() {
 		List<Entry> all = new ArrayList<>();
-		// Suggest a step for the first line that still needs work.
-		mod.shoppingList().stream().filter(w -> !w.done() && mod.data.items().get(w.id()).inputs() != null).findFirst()
-				.ifPresent(w -> {
-					all.addAll(nextEntries(w.id()));
-					all.add(Entry.heading("YOUR LIST", MUTED));
-				});
 		for (Planner.Wanted w : mod.shoppingList()) {
 			String status = w.have() >= w.quantity() ? "Collected" : w.ready() ? "Ready to make"
 					: "Missing " + w.missingKinds() + (w.missingKinds() == 1 ? " material" : " materials");
