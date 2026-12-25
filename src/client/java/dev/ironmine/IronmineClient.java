@@ -204,9 +204,10 @@ public class IronmineClient implements ClientModInitializer {
 			refresh();
 			return;
 		}
-		if (overlay || !COMMISSION.matcher(message.getString().strip()).matches()) return;
+		if (overlay || !COMMISSION.matcher(message.getString().replaceAll("\u00a7.", "").strip()).matches()) return;
 		resetDay();
 		state.commissionsToday++;
+		state.commissionDone(System.currentTimeMillis());
 		refresh();
 	}
 
@@ -296,7 +297,7 @@ public class IronmineClient implements ClientModInitializer {
 	}
 
 	Map<String, Long> stillToCollect(String id) {
-		return planner.missing(id, state.totals());
+		return planner.collect(id, state.totals());
 	}
 
 	static String time(long seconds) {
@@ -329,9 +330,9 @@ public class IronmineClient implements ClientModInitializer {
 					+ (step.have() >= step.needed() ? " \u2714" : ""));
 		}
 
-		Map<String, Long> missing = planner.missing(id, state.totals());
+		Map<String, Long> missing = planner.collect(id, state.totals());
 		lines.add("");
-		lines.add(missing.isEmpty() ? "You have all the materials. \u2714" : "Raw materials still to collect:");
+		lines.add(missing.isEmpty() ? "You have all the materials. \u2714" : "Still to collect:");
 		missing.forEach((item, n) -> lines.add("  " + number(n) + " x " + data.name(item)));
 		return lines;
 	}

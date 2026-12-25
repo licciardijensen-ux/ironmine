@@ -4,8 +4,10 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -35,6 +37,31 @@ public final class State {
 	public long xpPerDay = 5200;
 	public String commissionDay = "";
 	public int commissionsToday = 0;
+
+	/** When each recent commission was finished, in milliseconds. */
+	public List<Long> commissionTimes = new ArrayList<>();
+
+	/** A longer gap than this counts as a break and is left out of the average. */
+	private static final long BREAK = 10 * 60 * 1000;
+
+	public void commissionDone(long now) {
+		commissionTimes.add(now);
+		if (commissionTimes.size() > 500) commissionTimes.remove(0);
+	}
+
+	/** Average milliseconds between commissions while mining, or 0 until there are two to compare. */
+	public long averageCommissionTime() {
+		long total = 0;
+		int gaps = 0;
+		for (int i = 1; i < commissionTimes.size(); i++) {
+			long gap = commissionTimes.get(i) - commissionTimes.get(i - 1);
+			if (gap <= BREAK) {
+				total += gap;
+				gaps++;
+			}
+		}
+		return gaps == 0 ? 0 : total / gaps;
+	}
 
 	public Map<String, Long> totals() {
 		Map<String, Long> all = new LinkedHashMap<>();

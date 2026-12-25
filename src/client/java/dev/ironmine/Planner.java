@@ -32,6 +32,46 @@ public final class Planner {
 		return missing;
 	}
 
+	/**
+	 * What is still to get for one {@code target}, counted in enchanted and refined items rather than the raw
+	 * materials inside them.
+	 */
+	public Map<String, Long> collect(String target, Map<String, Long> owned) {
+		Map<String, Long> stock = new LinkedHashMap<>(owned);
+		stock.remove(target);
+		Map<String, Long> result = new LinkedHashMap<>();
+		Recipe recipe = recipes.get(target);
+		if (recipe == null || recipe.inputs() == null) {
+			result.put(target, 1L);
+			return result;
+		}
+		recipe.inputs().forEach((input, n) -> gather(input, n, stock, result, new HashSet<>()));
+		return result;
+	}
+
+	private void gather(String id, long quantity, Map<String, Long> stock, Map<String, Long> result, Set<String> path) {
+		long used = Math.min(stock.getOrDefault(id, 0L), quantity);
+		if (used > 0) stock.merge(id, -used, Long::sum);
+		long left = quantity - used;
+		if (left == 0) return;
+
+		Recipe recipe = recipes.get(id);
+		if (recipe == null || recipe.inputs() == null) {
+			result.merge(id, left, Long::sum);
+		} else if (id.startsWith("ENCHANTED_") || id.startsWith("REFINED_")) {
+			// Count what owned materials already cover, and use those materials up.
+			long covered = canMake(id, left, stock, path);
+			if (covered > 0) need(id, covered, stock, new LinkedHashMap<>(), new HashSet<>(path));
+			if (left > covered) result.merge(id, left - covered, Long::sum);
+		} else if (path.add(id)) {
+			long batches = (left + recipe.count() - 1) / recipe.count();
+			recipe.inputs().forEach((input, n) -> gather(input, n * batches, stock, result, path));
+			long spare = batches * recipe.count() - left;
+			if (spare > 0) stock.merge(id, spare, Long::sum);
+			path.remove(id);
+		}
+	}
+
 	/** How one shopping list line is doing. {@code ready} means the materials for it are all on hand. */
 	public record Wanted(String id, int quantity, long have, boolean ready, int missingKinds) {
 		public boolean done() {

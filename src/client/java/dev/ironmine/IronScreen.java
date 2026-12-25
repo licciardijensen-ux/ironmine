@@ -17,7 +17,7 @@ import net.minecraft.network.chat.Component;
 /** The mod's menu. Vanilla buttons take the clicks and are painted over with a flat style. */
 public class IronScreen extends Screen {
 	private enum Tab {
-		PROGRESS("HotM", "MITHRIL_ORE"), CRAFT("Craft", "MITHRIL_DRILL_1"), LIST("List", "REFINED_MITHRIL"),
+		PROGRESS("HotM", "MITHRIL_ORE"), COMMS("Comms", "DIVAN_PENDANT"), CRAFT("Craft", "MITHRIL_DRILL_1"), LIST("List", "REFINED_MITHRIL"),
 		GEAR("Gear", "DIVAN_CHESTPLATE"), ITEMS("Items", "ENCHANTED_COAL"), PETS("Pets", "GOBLIN_OMELETTE");
 
 		final String label, icon;
@@ -116,6 +116,10 @@ public class IronScreen extends Screen {
 				updatePicker();
 			}
 			case ITEMS -> searchBox(left, 46, panelWidth);
+			case COMMS -> flat("Reset timer", left, height - 24, 90, () -> {
+				mod.state.commissionTimes.clear();
+				mod.refresh();
+			});
 			default -> { }
 		}
 		refreshEntries();
@@ -466,6 +470,10 @@ public class IronScreen extends Screen {
 			drawProgress(graphics);
 			return;
 		}
+		if (tab == Tab.COMMS) {
+			drawCommissions(graphics);
+			return;
+		}
 		if (tab == Tab.ITEMS) {
 			drawItems(graphics, mouseX, mouseY);
 			return;
@@ -510,6 +518,37 @@ public class IronScreen extends Screen {
 		if (e.fraction() > 0) {
 			graphics.fill(cardLeft + 2, bottom - 2, cardLeft + 2 + (int) ((right - cardLeft - 4) * e.fraction()), bottom, e.color());
 		}
+	}
+
+	private void drawCommissions(GuiGraphicsExtractor graphics) {
+		State s = mod.state;
+		long average = s.averageCommissionTime();
+		String perHour = average == 0 ? "-" : String.format(Locale.ROOT, "%.1f", 3_600_000.0 / average);
+		String each = average == 0 ? "-" : duration(average);
+		int timed = s.commissionTimes.size();
+		String since = timed == 0 ? "-" : duration(System.currentTimeMillis() - s.commissionTimes.get(timed - 1)) + " ago";
+
+		int half = (panelWidth - 6) / 2;
+		stat(graphics, left, 48, half, "COMMISSIONS AN HOUR", perHour, ACCENT);
+		stat(graphics, left + half + 6, 48, half, "AVERAGE TIME EACH", each, GREEN);
+		stat(graphics, left, 94, half, "DONE TODAY", Integer.toString(s.commissionsToday), ORANGE);
+		stat(graphics, left + half + 6, 94, half, "LAST ONE", since, TEXT);
+		graphics.text(font, fit(average == 0 ? "Finish two commissions to see your rate."
+				: "Breaks over 10 minutes are not counted.", panelWidth), left, 142, MUTED, true);
+	}
+
+	private void stat(GuiGraphicsExtractor graphics, int x, int y, int w, String title, String value, int color) {
+		rounded(graphics, x, y, x + w, y + 40, CARD);
+		graphics.fill(x, y + 2, x + 2, y + 38, color);
+		graphics.text(font, fit(title, w - 12), x + 8, y + 7, MUTED, true);
+		graphics.text(font, value, x + 8, y + 23, color, true);
+	}
+
+	private static String duration(long millis) {
+		long seconds = millis / 1000;
+		if (seconds < 60) return seconds + "s";
+		if (seconds < 3600) return seconds / 60 + "m " + seconds % 60 + "s";
+		return seconds / 3600 + "h " + seconds % 3600 / 60 + "m";
 	}
 
 	private void drawItems(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
