@@ -14,11 +14,12 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-/** The mod's menu. Vanilla buttons take the clicks and are painted over with a flat style. */
+/** The mod's menu. Vanilla buttons and boxes take the input and are painted over in the mod's own style. */
 public class IronScreen extends Screen {
 	private enum Tab {
-		NEXT("Next", "DRILL_ENGINE"), PROGRESS("HotM", "MITHRIL_ORE"), COMMS("Comms", "DIVAN_PENDANT"), CRAFT("Craft", "MITHRIL_DRILL_1"), LIST("List", "REFINED_MITHRIL"),
-		GEAR("Gear", "DIVAN_CHESTPLATE"), ITEMS("Items", "ENCHANTED_COAL"), PETS("Pets", "GOBLIN_OMELETTE");
+		NEXT("Next", "DRILL_ENGINE"), CRAFT("Craft", "MITHRIL_DRILL_1"), LIST("List", "REFINED_MITHRIL"),
+		PROGRESS("HotM", "MITHRIL_ORE"), COMMS("Comms", "DIVAN_PENDANT"), GEAR("Gear", "DIVAN_CHESTPLATE"),
+		ITEMS("Items", "ENCHANTED_COAL"), PETS("Pets", "GOBLIN_OMELETTE"), SETTINGS("Settings", "FUEL_TANK");
 
 		final String label, icon;
 
@@ -28,8 +29,10 @@ public class IronScreen extends Screen {
 		}
 	}
 
+	private enum Style { BUTTON, NAV, SWITCH }
+
 	/** A button and how to paint it. */
-	private record Skin(Button button, String label, String icon, boolean selected) {}
+	private record Skin(Button button, String label, String icon, boolean selected, Style style) {}
 
 	/** A card in a scrolling column, or a heading when {@code name} is null. {@code key} makes it clickable. */
 	private record Entry(String key, int depth, String heading, String icon, String name, String count, String status,
@@ -39,18 +42,20 @@ public class IronScreen extends Screen {
 		}
 
 		int height() {
-			return name == null ? 14 : 30;
+			return name == null ? 14 : "hero".equals(key) ? 50 : 30;
 		}
 	}
 
-	private static final int TEXT = 0xFFEDEFF5;
-	private static final int MUTED = 0xFF8C93A8;
-	private static final int PANEL = 0xF510131A;
-	private static final int CARD = 0xFF1B1F2A;
-	private static final int HOVER = 0xFF2A3040;
-	private static final int ACCENT = 0xFF4CC9F0;
-	private static final int GREEN = 0xFF3DDC97;
-	private static final int ORANGE = 0xFFFFB454;
+	private static final int TEXT = 0xFFF4F1E8;
+	private static final int MUTED = 0xFF8E8A99;
+	private static final int CARD = 0xFF1C1C26;
+	private static final int CARD_TOP = 0xFF242430;
+	private static final int HOVER = 0xFF302E3B;
+	private static final int GOLD = 0xFFE8C26A;
+	private static final int GOLD_DIM = 0xFF6E5830;
+	private static final int ACCENT = 0xFF6CC4E8;
+	private static final int GREEN = 0xFF5FD39B;
+	private static final int ORANGE = 0xFFF0A35E;
 
 	// Remembered while the game is running, so the menu reopens where you left it.
 	private static Tab tab = Tab.NEXT;
@@ -62,10 +67,15 @@ public class IronScreen extends Screen {
 	private final List<Skin> skins = new ArrayList<>();
 	private final List<Skin> pickSkins = new ArrayList<>();
 	private final List<Skin> cardSkins = new ArrayList<>();
+	private final List<EditBox> boxes = new ArrayList<>();
 	private final List<Entry> shown = new ArrayList<>();
 	private final List<Integer> shownY = new ArrayList<>();
 	private List<Entry> entries = List.of();
-	private int left, panelWidth, pickWidth, scroll, page, age;
+	/** Panel position and size, sidebar width, then the content area inside it. */
+	private int px, py, pw, ph, side, left, panelWidth, y0, bottom, pickWidth, scroll, page, age;
+	private long changedAt = System.currentTimeMillis();
+	private float markerY = -1;
+	private double shownFraction;
 	private boolean confirmReset;
 
 	IronScreen(IronmineClient mod) {
@@ -73,37 +83,53 @@ public class IronScreen extends Screen {
 		this.mod = mod;
 	}
 
+	private boolean visible(Tab t) {
+		return t == Tab.NEXT || t == Tab.SETTINGS || !mod.state.hiddenTabs.contains(t.name());
+	}
+
 	@Override
 	protected void init() {
-		panelWidth = Math.min(width - 16, 460);
-		left = (width - panelWidth) / 2;
+		pw = Math.min(width - 12, 500);
+		ph = Math.min(height - 8, 300);
+		px = (width - pw) / 2;
+		py = (height - ph) / 2;
+		side = pw >= 390 ? 86 : 28;
+		left = px + side + 8;
+		panelWidth = px + pw - 8 - left;
+		y0 = py - 12;
+		bottom = py + ph - 4;
 		pickWidth = Math.min(140, panelWidth * 2 / 5);
+		if (!visible(tab)) tab = Tab.NEXT;
 		skins.clear();
 		pickSkins.clear();
 		cardSkins.clear();
+		boxes.clear();
 		shown.clear();
 		shownY.clear();
 
-		int tabWidth = panelWidth / Tab.values().length;
+		int row = 0;
 		for (Tab t : Tab.values()) {
-			button(skins, t.label, t.icon, t == tab, left + t.ordinal() * tabWidth, 20, tabWidth - 2, 20, () -> {
+			if (!visible(t)) continue;
+			button(skins, t.label, t.icon, t == tab, Style.NAV, px + 4, py + 30 + row++ * 21, side - 8, 20, () -> {
 				tab = t;
 				search = "";
 				scroll = page = 0;
 				confirmReset = false;
+				changedAt = System.currentTimeMillis();
 				rebuildWidgets();
 			});
 		}
-		flat("Close", left + panelWidth - 60, height - 24, 60, this::onClose);
+		flat("x", px + pw - 22, py + 5, 16, this::onClose);
 
 		switch (tab) {
 			case PROGRESS -> initProgress();
 			case CRAFT -> {
-				searchBox(left, 46, pickWidth);
+				searchBox(left, y0 + 46, pickWidth);
 				pagers();
-				flat("+ Add to list", left + 52, height - 24, 90, () -> {
+				flat("+ Add to list", left + 52, bottom - 20, Math.min(90, panelWidth - 52), () -> {
 					mod.want(selected, 1);
 					tab = Tab.LIST;
+					mod.state.hiddenTabs.remove(Tab.LIST.name());
 					search = "";
 					scroll = page = 0;
 					rebuildWidgets();
@@ -111,15 +137,16 @@ public class IronScreen extends Screen {
 				updatePicker();
 			}
 			case LIST -> {
-				searchBox(left, 46, pickWidth);
+				searchBox(left, y0 + 46, pickWidth);
 				pagers();
 				updatePicker();
 			}
-			case ITEMS -> searchBox(left, 46, panelWidth);
-			case COMMS -> flat("Reset timer", left, height - 24, 90, () -> {
+			case ITEMS -> searchBox(left, y0 + 46, panelWidth);
+			case COMMS -> flat("Reset timer", left, bottom - 20, 90, () -> {
 				mod.state.commissionTimes.clear();
 				mod.refresh();
 			});
+			case SETTINGS -> initSettings();
 			default -> { }
 		}
 		refreshEntries();
@@ -127,11 +154,16 @@ public class IronScreen extends Screen {
 
 	// ---- widgets ----
 
+	private Button button(List<Skin> group, String label, String icon, boolean chosen, Style style, int x, int y, int w,
+			int h, Runnable action) {
+		Button button = addRenderableWidget(Button.builder(Component.empty(), pressed -> action.run()).bounds(x, y, w, h).build());
+		group.add(new Skin(button, label, icon, chosen, style));
+		return button;
+	}
+
 	private Button button(List<Skin> group, String label, String icon, boolean chosen, int x, int y, int w, int h,
 			Runnable action) {
-		Button button = addRenderableWidget(Button.builder(Component.empty(), pressed -> action.run()).bounds(x, y, w, h).build());
-		group.add(new Skin(button, label, icon, chosen));
-		return button;
+		return button(group, label, icon, chosen, Style.BUTTON, x, y, w, h, action);
 	}
 
 	private void flat(String label, int x, int y, int w, Runnable action) {
@@ -144,12 +176,20 @@ public class IronScreen extends Screen {
 	}
 
 	private void pagers() {
-		flat("<", left, height - 24, 22, () -> turn(-1));
-		flat(">", left + 26, height - 24, 22, () -> turn(1));
+		flat("<", left, bottom - 20, 22, () -> turn(-1));
+		flat(">", left + 26, bottom - 20, 22, () -> turn(1));
+	}
+
+	/** A borderless text box; its frame is painted by the screen. */
+	private EditBox box(int x, int y, int w, String name) {
+		EditBox box = new EditBox(font, x + 6, y + 5, w - 12, 10, Component.literal(name));
+		box.setBordered(false);
+		boxes.add(box);
+		return box;
 	}
 
 	private void searchBox(int x, int y, int w) {
-		EditBox box = new EditBox(font, x, y, w, 18, Component.literal("Search"));
+		EditBox box = box(x, y, w, "Search");
 		box.setHint(Component.literal("Search..."));
 		box.setValue(search);
 		box.setResponder(text -> {
@@ -162,20 +202,15 @@ public class IronScreen extends Screen {
 
 	private void initProgress() {
 		State s = mod.state;
-		stepper(50, () -> s.hotmTier = Math.max(1, s.hotmTier - 1), () -> s.hotmTier = Math.min(10, s.hotmTier + 1));
-		stepper(74, () -> s.goalTier = Math.max(1, s.goalTier - 1), () -> s.goalTier = Math.min(10, s.goalTier + 1));
-		numberBox(98, s.hotmXp, value -> s.hotmXp = value);
-		numberBox(122, s.xpPerDay, value -> s.xpPerDay = Math.max(1, value));
-		flat(confirmReset ? "Click again to clear" : "Clear scanned items", left, height - 24, 130, () -> {
-			if (confirmReset) mod.reset();
-			confirmReset = !confirmReset;
-			rebuildWidgets();
-		});
+		stepper(y0 + 50, () -> s.hotmTier = Math.max(1, s.hotmTier - 1), () -> s.hotmTier = Math.min(10, s.hotmTier + 1));
+		stepper(y0 + 74, () -> s.goalTier = Math.max(1, s.goalTier - 1), () -> s.goalTier = Math.min(10, s.goalTier + 1));
+		numberBox(y0 + 98, s.hotmXp, value -> s.hotmXp = value);
+		numberBox(y0 + 122, s.xpPerDay, value -> s.xpPerDay = Math.max(1, value));
 	}
 
 	private void stepper(int y, Runnable down, Runnable up) {
-		flat("-", left + 130, y, 20, () -> change(down));
-		flat("+", left + 190, y, 20, () -> change(up));
+		flat("-", left + 110, y, 20, () -> change(down));
+		flat("+", left + 160, y, 20, () -> change(up));
 	}
 
 	private void change(Runnable edit) {
@@ -184,7 +219,7 @@ public class IronScreen extends Screen {
 	}
 
 	private void numberBox(int y, long value, Consumer<Long> save) {
-		EditBox box = new EditBox(font, left + 130, y, 80, 18, Component.literal("Number"));
+		EditBox box = box(left + 110, y, 70, "Number");
 		box.setMaxLength(9);
 		box.setValue(Long.toString(value));
 		box.setResponder(text -> {
@@ -193,10 +228,37 @@ public class IronScreen extends Screen {
 		addRenderableWidget(box);
 	}
 
+	private void initSettings() {
+		State s = mod.state;
+		int w = (panelWidth - 6) / 2;
+		int i = 0;
+		for (Tab t : Tab.values()) {
+			if (t == Tab.NEXT || t == Tab.SETTINGS) continue;
+			toggle(t.label + " tab", visible(t), i++, w, () -> {
+				if (!s.hiddenTabs.remove(t.name())) s.hiddenTabs.add(t.name());
+			});
+		}
+		toggle("Pop-ups", s.popups, i++, w, () -> s.popups = !s.popups);
+		toggle("Pop-up sound", s.popupSound, i, w, () -> s.popupSound = !s.popupSound);
+		flat(confirmReset ? "Click again to clear" : "Clear scanned items", left, bottom - 20, 130, () -> {
+			if (confirmReset) mod.reset();
+			confirmReset = !confirmReset;
+			rebuildWidgets();
+		});
+	}
+
+	private void toggle(String label, boolean on, int index, int w, Runnable flip) {
+		button(skins, label, null, on, Style.SWITCH, left + (index % 2) * (w + 6), y0 + 60 + (index / 2) * 24, w, 21, () -> {
+			flip.run();
+			mod.refresh();
+			rebuildWidgets();
+		});
+	}
+
 	// ---- item picker ----
 
 	private int rows() {
-		return Math.max(1, (height - 96) / 20);
+		return Math.max(1, (bottom - 22 - (y0 + 68)) / 20);
 	}
 
 	private List<String> matches() {
@@ -220,7 +282,7 @@ public class IronScreen extends Screen {
 		for (int i = 0; i < rows() && page * rows() + i < found.size(); i++) {
 			String id = found.get(page * rows() + i);
 			boolean chosen = tab == Tab.CRAFT && id.equals(selected);
-			button(pickSkins, mod.data.name(id), id, chosen, left, 68 + i * 20, pickWidth, 19, () -> {
+			button(pickSkins, mod.data.name(id), id, chosen, left, y0 + 68 + i * 20, pickWidth, 19, () -> {
 				if (tab == Tab.LIST) {
 					mod.want(id, 1);
 				} else {
@@ -242,10 +304,10 @@ public class IronScreen extends Screen {
 
 	private int columnTop() {
 		return switch (tab) {
-			case CRAFT -> 72;
-			case LIST -> 60;
-			case ITEMS -> 68;
-			default -> 46;
+			case CRAFT -> y0 + 72;
+			case LIST -> y0 + 60;
+			case ITEMS -> y0 + 68;
+			default -> y0 + 46;
 		};
 	}
 
@@ -330,7 +392,7 @@ public class IronScreen extends Screen {
 		if (target == null) {
 			if (waiting != null) {
 				all.add(Entry.heading("DO THIS NOW", ACCENT));
-				all.add(nextCard(waiting, "Wait for your Forge", mod.data.name(waiting) + " is cooking", ORANGE));
+				all.add(hero(nextCard(waiting, "Wait for your Forge", mod.data.name(waiting) + " is cooking", ORANGE)));
 			} else {
 				all.add(Entry.heading("ALL DONE!", GREEN));
 				all.add(Entry.heading("You have everything on your list.", MUTED));
@@ -341,7 +403,7 @@ public class IronScreen extends Screen {
 		all.add(Entry.heading("DO THIS NOW", ACCENT));
 		if (doing != null) {
 			List<Planner.Action> actions = mod.next(doing);
-			all.add(actionCard(actions.get(0), ACCENT));
+			all.add(hero(actionCard(actions.get(0), ACCENT)));
 			if (actions.size() > 1) {
 				all.add(Entry.heading("AFTER THAT", MUTED));
 				all.add(actionCard(actions.get(1), MUTED));
@@ -356,8 +418,9 @@ public class IronScreen extends Screen {
 			for (int i = 0; i < Math.min(2, get.size()); i++) {
 				if (i == 1) all.add(Entry.heading("AFTER THAT", MUTED));
 				String id = get.get(i).getKey();
-				all.add(nextCard(id, "Get " + IronmineClient.number(get.get(i).getValue()) + " x " + mod.data.name(id),
-						"Go and collect it", i == 0 ? ORANGE : MUTED));
+				Entry card = nextCard(id, "Get " + IronmineClient.number(get.get(i).getValue()) + " x " + mod.data.name(id),
+						"Go and collect it", i == 0 ? ORANGE : MUTED);
+				all.add(i == 0 ? hero(card) : card);
 			}
 		}
 		all.add(Entry.heading("For: " + mod.data.name(target), MUTED));
@@ -369,6 +432,10 @@ public class IronScreen extends Screen {
 		String title = (forge ? "Forge " : "Craft ") + IronmineClient.number(action.count()) + " x " + mod.data.name(action.id());
 		String status = forge ? "Put it in the Forge - " + IronmineClient.time(action.seconds()) + " each" : "Craft it now";
 		return nextCard(action.id(), title, status, color);
+	}
+
+	private static Entry hero(Entry e) {
+		return new Entry("hero", 0, null, e.icon(), e.name(), "", e.status(), e.color(), 0);
 	}
 
 	private static Entry nextCard(String icon, String title, String status, int color) {
@@ -468,7 +535,7 @@ public class IronScreen extends Screen {
 		int y = columnTop();
 		for (int i = scroll; i < entries.size(); i++) {
 			Entry e = entries.get(i);
-			if (y + e.height() > height - 28) break;
+			if (y + e.height() > bottom - 20) break;
 			shown.add(e);
 			shownY.add(y);
 			if (e.key() != null && e.key().startsWith("list:")) {
@@ -477,7 +544,7 @@ public class IronScreen extends Screen {
 				small("x", right - 18, y + 6, () -> mod.want(id, -quantity));
 				small("+", right - 36, y + 6, () -> mod.want(id, 1));
 				small("-", right - 54, y + 6, () -> mod.want(id, -1));
-			} else if (e.key() != null) {
+			} else if (e.key() != null && !e.key().equals("hero")) {
 				button(cardSkins, null, null, false, x + e.depth() * 10, y, right - x - e.depth() * 10, 28, () -> {
 					if (!open.remove(e.key())) open.add(e.key());
 					refreshEntries();
@@ -513,36 +580,113 @@ public class IronScreen extends Screen {
 		graphics.fill(x2 - 1, y1 + 1, x2, y2 - 1, color);
 	}
 
+	/** A raised surface: soft shadow, gentle gradient and a light top edge. */
+	private static void surface(GuiGraphicsExtractor graphics, int x1, int y1, int x2, int y2, boolean hover) {
+		rounded(graphics, x1 + 1, y1 + 2, x2 + 1, y2 + 1, 0x60000000);
+		rounded(graphics, x1, y1, x2, y2, hover ? HOVER : CARD);
+		graphics.fillGradient(x1 + 1, y1 + 1, x2 - 1, y2 - 1, hover ? 0xFF3A3746 : CARD_TOP, hover ? HOVER : CARD);
+		graphics.fill(x1 + 2, y1, x2 - 2, y1 + 1, 0x30FFFFFF);
+	}
+
 	private void paint(GuiGraphicsExtractor graphics, Skin skin, int mouseX, int mouseY) {
 		if (skin.label() == null) return; // a whole card: painted as a card
 		Button b = skin.button();
 		int x = b.getX(), y = b.getY(), w = b.getWidth(), h = b.getHeight();
 		boolean hover = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
-		rounded(graphics, x, y, x + w, y + h, skin.selected() ? HOVER : hover ? 0xFF343C50 : CARD);
-		if (skin.selected()) graphics.fill(x + 1, y + h - 2, x + w - 1, y + h, ACCENT);
-		int color = skin.selected() || hover ? TEXT : MUTED;
-		if (skin.icon() == null) {
-			graphics.text(font, skin.label(), x + (w - font.width(skin.label())) / 2, y + (h - 8) / 2, color, true);
-			return;
+		int color = skin.selected() ? GOLD : hover ? TEXT : MUTED;
+		switch (skin.style()) {
+			case NAV -> {
+				// Covers the vanilla button underneath before drawing the flat entry.
+				graphics.fill(x, y, x + w, y + h, 0xFF121218);
+				if (skin.selected()) graphics.fillGradient(x, y, x + w, y + h, 0xFF2E2819, 0xFF1F1B14);
+				else if (hover) rounded(graphics, x, y, x + w, y + h, 0xFF22222C);
+				graphics.item(mod.icons.get(skin.icon()), x + (w > 30 ? 4 : 2), y + 2);
+				if (w > 30) graphics.text(font, fit(skin.label(), w - 25), x + 24, y + 6, color, true);
+			}
+			case SWITCH -> {
+				surface(graphics, x, y, x + w, y + h, hover);
+				graphics.text(font, fit(skin.label(), w - 36), x + 7, y + (h - 8) / 2, skin.selected() ? TEXT : MUTED, true);
+				int sx = x + w - 27, sy = y + (h - 10) / 2;
+				rounded(graphics, sx, sy, sx + 21, sy + 10, skin.selected() ? GOLD : 0xFF3A3845);
+				int knob = skin.selected() ? sx + 12 : sx + 1;
+				rounded(graphics, knob, sy + 1, knob + 8, sy + 9, 0xFFFFFFFF);
+			}
+			case BUTTON -> {
+				surface(graphics, x, y, x + w, y + h, hover);
+				if (hover) graphics.fill(x + 2, y + h - 1, x + w - 2, y + h, GOLD);
+				if (skin.icon() == null) {
+					graphics.text(font, skin.label(), x + (w - font.width(skin.label())) / 2, y + (h - 8) / 2,
+							hover ? GOLD : TEXT, true);
+				} else {
+					if (skin.selected()) graphics.fill(x, y + 2, x + 2, y + h - 2, GOLD);
+					graphics.item(mod.icons.get(skin.icon()), x + 3, y + (h - 16) / 2);
+					if (w > 40) graphics.text(font, fit(skin.label(), w - 24), x + 22, y + (h - 8) / 2, color, true);
+				}
+			}
 		}
-		graphics.item(mod.icons.get(skin.icon()), x + 2, y + (h - 16) / 2);
-		if (w > 40) graphics.text(font, fit(skin.label(), w - 23), x + 21, y + (h - 8) / 2, color, true);
+	}
+
+	private void drawFrame(GuiGraphicsExtractor graphics) {
+		graphics.fill(0, 0, width, height, 0x70000000);
+		for (int i = 4; i > 0; i--) rounded(graphics, px - i, py - i + 2, px + pw + i, py + ph + i + 2, 0x18000000);
+		rounded(graphics, px - 1, py - 1, px + pw + 1, py + ph + 1, GOLD_DIM);
+		graphics.fillGradient(px, py, px + pw, py + ph, 0xFF191921, 0xFF0D0D12);
+		graphics.fillGradient(px, py, px + pw, py + 27, 0xFF2A2418, 0xFF17151A);
+		graphics.fill(px, py + 27, px + pw, py + 28, GOLD_DIM);
+		graphics.fill(px + 2, py + 28, px + side - 2, py + ph - 2, 0xFF121218);
+		graphics.fill(px + side, py + 28, px + side + 1, py + ph, 0xFF2A2833);
+		for (EditBox box : boxes) {
+			int x = box.getX() - 6, y = box.getY() - 5;
+			rounded(graphics, x - 1, y - 1, x + box.getWidth() + 13, y + 19, box.isFocused() ? GOLD : 0xFF34323F);
+			rounded(graphics, x, y, x + box.getWidth() + 12, y + 18, 0xFF101016);
+		}
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		rounded(graphics, left - 6, 2, left + panelWidth + 6, height - 2, PANEL);
+		drawFrame(graphics);
 		super.extractRenderState(graphics, mouseX, mouseY, delta);
 
-		graphics.text(font, "IRONMINE", left, 8, ACCENT, true);
-		String forge = mod.forgeLive ? "Forge: live" : mod.state.sources.containsKey(State.FORGE) ? "Forge: last seen"
-				: "Forge: not seen";
-		graphics.text(font, forge, left + panelWidth - font.width(forge), 8, mod.forgeLive ? GREEN : MUTED, true);
+		graphics.item(mod.icons.get("MITHRIL_DRILL_1"), px + 7, py + 6);
+		graphics.text(font, "IRONMINE", px + 28, py + 10, GOLD, true);
+		if (pw >= 390) graphics.text(font, "/  " + tab.label, px + 34 + font.width("IRONMINE"), py + 10, MUTED, true);
+		String forge = mod.forgeLive ? "Forge live" : mod.state.sources.containsKey(State.FORGE) ? "Forge saved"
+				: "Forge unseen";
+		int pill = font.width(forge) + 18;
+		int pillX = px + pw - 28 - pill;
+		rounded(graphics, pillX, py + 7, pillX + pill, py + 21, 0xFF101016);
+		rounded(graphics, pillX + 5, py + 12, pillX + 9, py + 16, mod.forgeLive ? GREEN : ORANGE);
+		graphics.text(font, forge, pillX + 13, py + 10, TEXT, true);
 
 		List<Skin> all = new ArrayList<>(skins);
 		all.addAll(pickSkins);
 		all.forEach(skin -> paint(graphics, skin, mouseX, mouseY));
+		drawMarker(graphics);
+		drawContent(graphics, mouseX, mouseY);
 
+		// New tabs fade in.
+		long since = System.currentTimeMillis() - changedAt;
+		if (since < 180) {
+			int alpha = (int) (255 * (1 - since / 180.0));
+			graphics.fill(left - 4, py + 29, px + pw - 1, py + ph - 1, alpha << 24 | 0x121218);
+		}
+	}
+
+	/** The gold bar that glides to the chosen tab. */
+	private void drawMarker(GuiGraphicsExtractor graphics) {
+		for (Skin skin : skins) {
+			if (skin.style() != Style.NAV || !skin.selected()) continue;
+			int target = skin.button().getY();
+			markerY = markerY < 0 ? lastMarker < 0 ? target : lastMarker : markerY;
+			markerY += (target - markerY) * 0.25f;
+			lastMarker = markerY;
+			graphics.fill(px + 2, Math.round(markerY) + 2, px + 4, Math.round(markerY) + 18, GOLD);
+		}
+	}
+
+	private static float lastMarker = -1;
+
+	private void drawContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		if (tab == Tab.PROGRESS) {
 			drawProgress(graphics);
 			return;
@@ -555,37 +699,50 @@ public class IronScreen extends Screen {
 			drawItems(graphics, mouseX, mouseY);
 			return;
 		}
+		if (tab == Tab.SETTINGS) {
+			graphics.text(font, "Choose what shows in the menu", left, y0 + 47, TEXT, true);
+			return;
+		}
 
 		int x = columnLeft();
 		int right = left + panelWidth;
 		if (tab == Tab.CRAFT) {
-			graphics.item(mod.icons.get(selected), x, 46);
+			graphics.item(mod.icons.get(selected), x, y0 + 46);
 			Planner.Recipe recipe = mod.data.items().get(selected);
-			graphics.text(font, fit(mod.data.name(selected), right - x - 22), x + 22, 46, TEXT, true);
-			graphics.text(font, recipe.hotm() > 0 ? "Needs HotM " + recipe.hotm() : "No HotM needed", x + 22, 57, MUTED, true);
+			graphics.text(font, fit(mod.data.name(selected), right - x - 22), x + 22, y0 + 46, GOLD, true);
+			graphics.text(font, recipe.hotm() > 0 ? "Needs HotM " + recipe.hotm() : "No HotM needed", x + 22, y0 + 57, MUTED, true);
 		} else if (tab == Tab.LIST) {
-			graphics.text(font, "SHOPPING LIST", x, 47, TEXT, true);
+			graphics.text(font, "SHOPPING LIST", x, y0 + 47, GOLD, true);
 		}
 		for (int i = 0; i < shown.size(); i++) drawCard(graphics, shown.get(i), x, shownY.get(i), right, mouseX, mouseY);
-		if (shown.size() < entries.size()) graphics.text(font, "scroll for more", right - 150, height - 18, MUTED, true);
+		if (shown.size() < entries.size()) {
+			graphics.text(font, "scroll for more", right - font.width("scroll for more"), bottom - 13, MUTED, true);
+		}
 		cardSkins.forEach(skin -> paint(graphics, skin, mouseX, mouseY));
 	}
 
 	private void drawCard(GuiGraphicsExtractor graphics, Entry e, int x, int y, int right, int mouseX, int mouseY) {
 		if (e.name() == null) {
 			graphics.text(font, e.heading(), x, y + 3, e.color(), true);
+			int after = x + font.width(e.heading()) + 6;
+			if (after < right) graphics.fill(after, y + 7, right, y + 8, 0xFF2A2833);
+			return;
+		}
+		if ("hero".equals(e.key())) {
+			drawHero(graphics, e, x, y, right);
 			return;
 		}
 		int cardLeft = x + e.depth() * 10;
-		int bottom = y + 28;
+		int cardBottom = y + 28;
 		boolean list = e.key() != null && e.key().startsWith("list:");
-		boolean hover = e.key() != null && !list && mouseX >= cardLeft && mouseX < right && mouseY >= y && mouseY < bottom;
-		rounded(graphics, cardLeft, y, right, bottom, hover ? HOVER : CARD);
-		graphics.fill(cardLeft, y + 2, cardLeft + 2, bottom - 2, e.color());
+		boolean hover = e.key() != null && !list && mouseX >= cardLeft && mouseX < right && mouseY >= y && mouseY < cardBottom;
+		surface(graphics, cardLeft, y, right, cardBottom, hover);
+		graphics.fill(cardLeft, y + 2, cardLeft + 2, cardBottom - 2, e.color());
 		int textLeft = cardLeft + 8;
 		if (e.icon() != null) {
+			rounded(graphics, cardLeft + 5, y + 5, cardLeft + 23, y + 23, 0xFF101016);
 			graphics.item(mod.icons.get(e.icon()), cardLeft + 6, y + 6);
-			textLeft = cardLeft + 27;
+			textLeft = cardLeft + 28;
 		}
 		int end = right - (list ? 58 : 5);
 		int countWidth = font.width(e.count());
@@ -593,8 +750,34 @@ public class IronScreen extends Screen {
 		graphics.text(font, e.count(), end - countWidth, y + 5, e.color(), true);
 		graphics.text(font, fit(e.status(), end - textLeft), textLeft, y + 16, e.color(), true);
 		if (e.fraction() > 0) {
-			graphics.fill(cardLeft + 2, bottom - 2, cardLeft + 2 + (int) ((right - cardLeft - 4) * e.fraction()), bottom, e.color());
+			graphics.fill(cardLeft + 2, cardBottom - 2, cardLeft + 2 + (int) ((right - cardLeft - 4) * e.fraction()), cardBottom, e.color());
 		}
+	}
+
+	/** The one big instruction on the Next tab, with a double-size item. */
+	private void drawHero(GuiGraphicsExtractor graphics, Entry e, int x, int y, int right) {
+		rounded(graphics, x - 1, y - 1, right + 1, y + 47, GOLD_DIM);
+		surface(graphics, x, y, right, y + 46, false);
+		rounded(graphics, x + 5, y + 5, x + 41, y + 41, 0xFF101016);
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(x + 7, y + 7);
+		graphics.pose().scale(2, 2);
+		graphics.item(mod.icons.get(e.icon()), 0, 0);
+		graphics.pose().popMatrix();
+		// The instruction wraps onto a second line rather than being cut off.
+		int space = right - x - 52;
+		String first = e.name();
+		String second = "";
+		if (font.width(first) > space) {
+			String cut = font.plainSubstrByWidth(first, space);
+			int gap = cut.lastIndexOf(' ');
+			if (gap > 0) cut = cut.substring(0, gap);
+			second = fit(first.substring(cut.length()).strip(), space);
+			first = cut;
+		}
+		graphics.text(font, first, x + 48, y + (second.isEmpty() ? 11 : 6), TEXT, true);
+		if (!second.isEmpty()) graphics.text(font, second, x + 48, y + 17, TEXT, true);
+		graphics.text(font, fit(e.status(), space), x + 48, y + (second.isEmpty() ? 27 : 31), e.color(), true);
 	}
 
 	private void drawCommissions(GuiGraphicsExtractor graphics) {
@@ -606,16 +789,16 @@ public class IronScreen extends Screen {
 		String since = timed == 0 ? "-" : duration(System.currentTimeMillis() - s.commissionTimes.get(timed - 1)) + " ago";
 
 		int half = (panelWidth - 6) / 2;
-		stat(graphics, left, 48, half, "COMMISSIONS AN HOUR", perHour, ACCENT);
-		stat(graphics, left + half + 6, 48, half, "AVERAGE TIME EACH", each, GREEN);
-		stat(graphics, left, 94, half, "DONE TODAY", Integer.toString(s.commissionsToday), ORANGE);
-		stat(graphics, left + half + 6, 94, half, "LAST ONE", since, TEXT);
+		stat(graphics, left, y0 + 48, half, "COMMISSIONS AN HOUR", perHour, ACCENT);
+		stat(graphics, left + half + 6, y0 + 48, half, "AVERAGE TIME EACH", each, GREEN);
+		stat(graphics, left, y0 + 94, half, "DONE TODAY", Integer.toString(s.commissionsToday), ORANGE);
+		stat(graphics, left + half + 6, y0 + 94, half, "LAST ONE", since, TEXT);
 		graphics.text(font, fit(average == 0 ? "Finish two commissions to see your rate."
-				: "Breaks over 10 minutes are not counted.", panelWidth), left, 142, MUTED, true);
+				: "Breaks over 10 minutes are not counted.", panelWidth), left, y0 + 142, MUTED, true);
 	}
 
 	private void stat(GuiGraphicsExtractor graphics, int x, int y, int w, String title, String value, int color) {
-		rounded(graphics, x, y, x + w, y + 40, CARD);
+		surface(graphics, x, y, x + w, y + 40, false);
 		graphics.fill(x, y + 2, x + 2, y + 38, color);
 		graphics.text(font, fit(title, w - 12), x + 8, y + 7, MUTED, true);
 		graphics.text(font, value, x + 8, y + 23, color, true);
@@ -635,17 +818,17 @@ public class IronScreen extends Screen {
 				.sorted((a, b) -> mod.data.name(a.getKey()).compareToIgnoreCase(mod.data.name(b.getKey())))
 				.toList();
 		if (items.isEmpty()) {
-			graphics.text(font, "Nothing yet. Open your backpacks and sacks.", left, 72, MUTED, true);
+			graphics.text(font, "Nothing yet. Open your backpacks and sacks.", left, y0 + 72, MUTED, true);
 			return;
 		}
 		int columns = Math.max(1, panelWidth / 40);
-		int lines = Math.max(1, (height - 96) / 34);
+		int lines = Math.max(1, (bottom - 22 - (y0 + 70)) / 34);
 		int lastRow = Math.max(0, (items.size() - 1) / columns - lines + 1);
 		scroll = Math.max(0, Math.min(scroll, lastRow));
 		String tooltip = null;
 		for (int i = scroll * columns; i < items.size() && i < (scroll + lines) * columns; i++) {
 			int x = left + (i % columns) * 40;
-			int y = 70 + (i / columns - scroll) * 34;
+			int y = y0 + 70 + (i / columns - scroll) * 34;
 			boolean hover = mouseX >= x && mouseX < x + 38 && mouseY >= y && mouseY < y + 32;
 			rounded(graphics, x, y, x + 38, y + 32, hover ? HOVER : CARD);
 			graphics.item(mod.icons.get(items.get(i).getKey()), x + 11, y + 3);
@@ -653,7 +836,7 @@ public class IronScreen extends Screen {
 			graphics.text(font, count, x + 19 - font.width(count) / 2, y + 21, TEXT, true);
 			if (hover) tooltip = mod.data.name(items.get(i).getKey()) + "  x" + IronmineClient.number(items.get(i).getValue());
 		}
-		if (lastRow > 0) graphics.text(font, "scroll for more", left, height - 18, MUTED, true);
+		if (lastRow > 0) graphics.text(font, "scroll for more", left, bottom - 13, MUTED, true);
 		if (tooltip != null) {
 			int w = font.width(tooltip) + 8;
 			int x = Math.max(left, Math.min(mouseX + 8, left + panelWidth - w));
@@ -670,16 +853,18 @@ public class IronScreen extends Screen {
 
 	private void drawProgress(GuiGraphicsExtractor graphics) {
 		State s = mod.state;
-		graphics.text(font, "Your HotM tier", left, 55, TEXT, true);
-		graphics.text(font, Integer.toString(s.hotmTier), left + 167, 55, ACCENT, true);
-		graphics.text(font, "Goal tier", left, 79, TEXT, true);
-		graphics.text(font, Integer.toString(s.goalTier), left + 167, 79, ACCENT, true);
-		graphics.text(font, "XP into this tier", left, 103, TEXT, true);
-		graphics.text(font, "XP you earn a day", left, 127, TEXT, true);
-		rounded(graphics, left, 150, left + panelWidth, 160, CARD);
-		rounded(graphics, left, 150, left + Math.max(2, (int) (panelWidth * mod.fraction())), 160, GREEN);
-		graphics.text(font, mod.progress(), left, 167, TEXT, true);
-		graphics.text(font, "Commissions today: " + s.commissionsToday, left, 181, MUTED, true);
+		graphics.text(font, "Your HotM tier", left, y0 + 55, TEXT, true);
+		graphics.text(font, Integer.toString(s.hotmTier), left + 145 - font.width(Integer.toString(s.hotmTier)) / 2, y0 + 55, GOLD, true);
+		graphics.text(font, "Goal tier", left, y0 + 79, TEXT, true);
+		graphics.text(font, Integer.toString(s.goalTier), left + 145 - font.width(Integer.toString(s.goalTier)) / 2, y0 + 79, GOLD, true);
+		graphics.text(font, "XP into this tier", left, y0 + 103, TEXT, true);
+		graphics.text(font, "XP you earn a day", left, y0 + 127, TEXT, true);
+		shownFraction += (mod.fraction() - shownFraction) * 0.12;
+		rounded(graphics, left, y0 + 150, left + panelWidth, y0 + 160, 0xFF101016);
+		int fill = left + Math.max(3, (int) (panelWidth * shownFraction));
+		graphics.fillGradient(left + 1, y0 + 151, fill, y0 + 159, 0xFFF6D98E, 0xFFB98D3A);
+		graphics.text(font, fit(mod.progress(), panelWidth), left, y0 + 167, TEXT, true);
+		graphics.text(font, "Commissions today: " + s.commissionsToday, left, y0 + 181, MUTED, true);
 	}
 
 	@Override

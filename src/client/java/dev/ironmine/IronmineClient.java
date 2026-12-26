@@ -85,7 +85,7 @@ public class IronmineClient implements ClientModInitializer {
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> watch(screen));
 		ClientReceiveMessageEvents.GAME.register(this::chat);
 		icons = new Icons(data);
-		alerts = new Alerts(data, icons);
+		alerts = new Alerts(state, icons);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("ironmine", "alerts"), alerts::draw);
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registry) -> dispatcher.register(literal("im")
 				.executes(c -> say(c.getSource(), this::summary))
@@ -248,6 +248,7 @@ public class IronmineClient implements ClientModInitializer {
 	}
 
 	private void announce() {
+		if (!state.popups) return;
 		List<Planner.Wanted> list = shoppingList();
 		boolean fresh = false;
 		for (Planner.Wanted wanted : list) {

@@ -27,6 +27,10 @@ public final class State {
 	public Map<String, String> pets = new LinkedHashMap<>();
 	/** Drill ID and source -> installed parts. */
 	public Map<String, String> drills = new LinkedHashMap<>();
+	/** Tabs switched off in Settings. The extras start off to keep the menu simple. */
+	public Set<String> hiddenTabs = new LinkedHashSet<>(List.of("GEAR", "ITEMS", "PETS"));
+	public boolean popups = true;
+	public boolean popupSound = true;
 	/** Item ID -> how many are wanted. */
 	public Map<String, Integer> shopping = new LinkedHashMap<>();
 	/** Shopping list lines already announced, so each pops up once. */

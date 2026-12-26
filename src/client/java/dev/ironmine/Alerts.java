@@ -14,13 +14,13 @@ final class Alerts {
 
 	private static final long SHOW_FOR = 5000;
 
-	private final Data data;
+	private final State state;
 	private final Icons icons;
 	private final Deque<Alert> queue = new ArrayDeque<>();
 	private long since;
 
-	Alerts(Data data, Icons icons) {
-		this.data = data;
+	Alerts(State state, Icons icons) {
+		this.state = state;
 		this.icons = icons;
 	}
 
@@ -35,7 +35,7 @@ final class Alerts {
 		long now = System.currentTimeMillis();
 		if (since == 0) {
 			since = now;
-			if (client.player != null) client.player.playSound(SoundEvents.PLAYER_LEVELUP, 1.0f, 1.2f);
+			if (state.popupSound && client.player != null) client.player.playSound(SoundEvents.PLAYER_LEVELUP, 1.0f, 1.2f);
 		}
 		long age = now - since;
 		if (age > SHOW_FOR) {
@@ -48,12 +48,12 @@ final class Alerts {
 		int x = (graphics.guiWidth() - width) / 2;
 		// Slides down from the top edge.
 		int y = (int) Math.min(12, age / 8 - 34);
-		graphics.fill(x, y + 1, x + width, y + 33, 0xF0141821);
-		graphics.fill(x + 1, y, x + width - 1, y + 34, 0xF0141821);
-		graphics.fill(x + 1, y, x + width - 1, y + 2, 0xFF3DDC97);
+		graphics.fill(x, y + 1, x + width, y + 33, 0xF815151C);
+		graphics.fill(x + 1, y, x + width - 1, y + 34, 0xF815151C);
+		graphics.fill(x + 1, y, x + width - 1, y + 2, 0xFFE8C26A);
 		graphics.item(icons.get(alert.id()), x + 10, y + 9);
-		graphics.text(client.font, alert.title(), x + 34, y + 8, 0xFF3DDC97, true);
+		graphics.text(client.font, alert.title(), x + 34, y + 8, 0xFFE8C26A, true);
 		graphics.text(client.font, alert.detail(), x + 34, y + 20, 0xFFFFFFFF, true);
-		graphics.fill(x + 1, y + 32, x + 1 + (int) ((width - 2) * (1 - (double) age / SHOW_FOR)), y + 34, 0xFF3DDC97);
+		graphics.fill(x + 1, y + 32, x + 1 + (int) ((width - 2) * (1 - (double) age / SHOW_FOR)), y + 34, 0xFFE8C26A);
 	}
 }
