@@ -19,7 +19,8 @@ public class IronScreen extends Screen {
 	private enum Tab {
 		NEXT("Next", "DRILL_ENGINE"), CRAFT("Craft", "MITHRIL_DRILL_1"), LIST("List", "REFINED_MITHRIL"),
 		PROGRESS("HotM", "MITHRIL_ORE"), COMMS("Comms", "DIVAN_PENDANT"), GEAR("Gear", "DIVAN_CHESTPLATE"),
-		ITEMS("Items", "ENCHANTED_COAL"), PETS("Pets", "GOBLIN_OMELETTE"), SETTINGS("Settings", "FUEL_TANK");
+		ITEMS("Items", "ENCHANTED_COAL"), PETS("Pets", "GOBLIN_OMELETTE"),
+		AWARDS("Milestones", "DIVAN_HELMET"), SETTINGS("Settings", "FUEL_TANK");
 
 		final String label, icon;
 
@@ -108,9 +109,11 @@ public class IronScreen extends Screen {
 		shownY.clear();
 
 		int row = 0;
+		// Tabs squeeze together on small screens so they all fit.
+		int spacing = Math.min(21, (ph - 32) / (int) java.util.Arrays.stream(Tab.values()).filter(this::visible).count());
 		for (Tab t : Tab.values()) {
 			if (!visible(t)) continue;
-			button(skins, t.label, t.icon, t == tab, Style.NAV, px + 4, py + 30 + row++ * 21, side - 8, 20, () -> {
+			button(skins, t.label, t.icon, t == tab, Style.NAV, px + 4, py + 30 + row++ * spacing, side - 8, spacing - 1, () -> {
 				tab = t;
 				search = "";
 				scroll = page = 0;
@@ -318,6 +321,7 @@ public class IronScreen extends Screen {
 			case LIST -> listEntries();
 			case GEAR -> gearEntries();
 			case PETS -> petEntries();
+			case AWARDS -> awardEntries();
 			default -> List.of();
 		};
 		scroll = Math.max(0, Math.min(scroll, entries.size() - 1));
@@ -523,6 +527,37 @@ public class IronScreen extends Screen {
 				.forEach(pet -> all.add(new Entry(null, 0, null, null, pet, "", "Pet", MUTED, 0)));
 		if (mod.state.pets.isEmpty()) all.add(Entry.heading("Open your Pets menu once", MUTED));
 		return all;
+	}
+
+	private List<Entry> awardEntries() {
+		List<Milestones.Milestone> list = mod.milestones();
+		List<Milestones.Milestone> earned = list.stream().filter(Milestones.Milestone::done).toList();
+		List<Entry> all = new ArrayList<>();
+		all.add(Entry.heading(earned.size() + " OF " + list.size() + " UNLOCKED", GOLD));
+		// Closest to finished first.
+		List<Milestones.Milestone> locked = list.stream().filter(m -> !m.done())
+				.sorted((a, b) -> Double.compare(b.fraction(), a.fraction())).toList();
+		if (!locked.isEmpty()) all.add(Entry.heading("UP NEXT", ACCENT));
+		for (Milestones.Milestone m : locked) {
+			all.add(new Entry(null, 0, null, m.icon(), m.title(),
+					IronmineClient.number(m.have()) + "/" + IronmineClient.number(m.goal()), m.goalText(),
+					m.have() > 0 ? GOLD : MUTED, m.fraction()));
+		}
+		if (!earned.isEmpty()) all.add(Entry.heading("UNLOCKED", GREEN));
+		for (Milestones.Milestone m : earned) {
+			all.add(new Entry(null, 0, null, m.icon(), m.title(), "Done", m.goalText(), GREEN, 0));
+		}
+		State s = mod.state;
+		all.add(Entry.heading("YOUR RECORDS", ACCENT));
+		all.add(record("DIVAN_PENDANT", "Commissions finished", IronmineClient.number(s.commissionsTotal)));
+		all.add(record("FUEL_TANK", "Most in one day", IronmineClient.number(s.bestDay)));
+		all.add(record("DRILL_ENGINE", "Fastest commission", s.fastestCommission == 0 ? "-"
+				: IronmineClient.time(s.fastestCommission / 1000)));
+		return all;
+	}
+
+	private static Entry record(String icon, String name, String value) {
+		return new Entry(null, 0, null, icon, name, value, "Since installing Ironmine", TEXT, 0);
 	}
 
 	/** Works out which cards fit and adds the buttons that go with them. */

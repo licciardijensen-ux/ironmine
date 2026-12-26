@@ -263,9 +263,26 @@ public class IronmineClient implements ClientModInitializer {
 		}
 	}
 
+	List<Milestones.Milestone> milestones() {
+		return Milestones.all(state, carried());
+	}
+
+	private void celebrate() {
+		List<Milestones.Milestone> fresh = milestones().stream()
+				.filter(m -> m.done() && state.celebrated.add(m.id())).toList();
+		if (!state.popups || fresh.isEmpty()) return;
+		// Several at once (such as on first use) share one pop-up.
+		if (fresh.size() > 2) {
+			alerts.show(fresh.get(0).icon(), fresh.size() + " milestones unlocked!", "See the Milestones tab");
+		} else {
+			fresh.forEach(m -> alerts.show(m.icon(), "Milestone unlocked!", m.title()));
+		}
+	}
+
 	void refresh() {
 		announce();
 		resetDay();
+		celebrate();
 		state.save(file);
 	}
 

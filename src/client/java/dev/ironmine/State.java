@@ -42,13 +42,31 @@ public final class State {
 	public String commissionDay = "";
 	public int commissionsToday = 0;
 
+	public int commissionsTotal = 0;
+	/** Most commissions finished in one day. */
+	public int bestDay = 0;
+	/** Shortest time between two commissions in milliseconds, or 0 if not known yet. */
+	public long fastestCommission = 0;
+	/** Item milestones already earned. */
+	public Set<String> unlocked = new LinkedHashSet<>();
+	/** Milestones already announced, so each pops up once. */
+	public Set<String> celebrated = new LinkedHashSet<>();
+
 	/** When each recent commission was finished, in milliseconds. */
 	public List<Long> commissionTimes = new ArrayList<>();
 
 	/** A longer gap than this counts as a break and is left out of the average. */
 	private static final long BREAK = 10 * 60 * 1000;
 
+	/** Call after adding to {@code commissionsToday}. */
 	public void commissionDone(long now) {
+		commissionsTotal++;
+		bestDay = Math.max(bestDay, commissionsToday);
+		if (!commissionTimes.isEmpty()) {
+			long gap = now - commissionTimes.get(commissionTimes.size() - 1);
+			// Two that finish together say nothing about speed.
+			if (gap >= 5000 && gap <= BREAK && (fastestCommission == 0 || gap < fastestCommission)) fastestCommission = gap;
+		}
 		commissionTimes.add(now);
 		if (commissionTimes.size() > 500) commissionTimes.remove(0);
 	}
